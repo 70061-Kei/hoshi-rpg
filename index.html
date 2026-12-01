@@ -30,12 +30,13 @@ html,body{width:100%;height:100%;overflow:hidden;position:fixed;background:#0b10
 #btnA{width:76px;height:76px;font-size:17px;background:rgba(50,150,100,.9);right:calc(250px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom))}
 #btnM{width:62px;height:62px;font-size:12px;background:rgba(50,80,150,.85);right:calc(182px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top))}
 #bAtk{width:112px;height:112px;font-size:22px;background:rgba(215,85,60,.85);right:calc(28px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}
-#bS,#bS2{width:82px;height:82px;font-size:13px;background:rgba(40,60,120,.85);border-width:4px;right:calc(156px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}
-#bS2{right:calc(342px + env(safe-area-inset-right))!important;bottom:calc(34px + env(safe-area-inset-bottom))!important;background:rgba(40,60,120,.85);border-width:4px}
-#bQ{width:88px;height:88px;font-size:17px;text-shadow:0 1px 4px #000,0 0 4px #000;right:calc(136px + env(safe-area-inset-right));bottom:calc(132px + env(safe-area-inset-bottom))}
+#bS,#bS2,#bQ{width:72px;height:72px;font-size:13px;background:rgba(40,60,120,.85);border-width:4px;right:calc(156px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}
+#bS2{right:calc(330px + env(safe-area-inset-right))!important;bottom:calc(34px + env(safe-area-inset-bottom))!important;background:rgba(40,60,120,.85);border-width:4px}
+#bQ{right:calc(250px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));background:rgba(40,60,120,.85);border-width:4px}
+#bQ{font-size:13px;text-shadow:0 1px 4px #000,0 0 4px #000}
 #bQ.ready{box-shadow:0 0 22px 6px #ffe06699;border-color:#ffe066}
-#bJ{width:78px;height:78px;font-size:14px;background:rgba(80,110,180,.85);right:calc(40px + env(safe-area-inset-right));bottom:calc(164px + env(safe-area-inset-bottom))}
-#bD{width:68px;height:68px;font-size:15px;background:rgba(90,90,120,.85);right:calc(250px + env(safe-area-inset-right));bottom:calc(56px + env(safe-area-inset-bottom))}
+#bJ{width:76px;height:76px;font-size:14px;background:rgba(80,110,180,.85);right:calc(40px + env(safe-area-inset-right));bottom:calc(126px + env(safe-area-inset-bottom))}
+#bD{width:76px;height:76px;font-size:14px;background:rgba(90,90,120,.85);right:calc(40px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}
 #bP{width:68px;height:68px;font-size:13px;background:rgba(40,130,80,.85);left:calc(210px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom))}
 #party{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(182px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px}
 #party button{font-family:inherit;font-size:14px;font-weight:bold;color:#fff;width:108px;padding:9px 6px;border-radius:24px;border:2px solid #fff4;background:rgba(14,20,44,.75);text-align:left;touch-action:none}
@@ -74,6 +75,13 @@ button.b small{display:block;font-size:13px;color:#c8d4ff;margin-top:3px}
 .pas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px}
 .node{font-family:inherit;color:#aab;text-align:left;background:#1a2038;border:2px solid #444c6c;border-radius:10px;padding:9px 12px;font-size:15px;touch-action:manipulation}
 .node small{display:block;font-size:12px;margin-top:2px}.node.can{color:#fff;border-color:#ffe066;border-style:dashed}.node.got{color:#fff;background:#3a5aa8;border-color:#bcd0ff}
+
+#hud{background:linear-gradient(145deg,rgba(12,26,48,.88),rgba(26,37,62,.78));border:1px solid #d8c58b;backdrop-filter:blur(8px);border-radius:12px}
+.box{background:linear-gradient(145deg,rgba(12,24,45,.97),rgba(30,38,66,.96));border:1px solid #e1c77e;box-shadow:0 10px 35px #0009, inset 0 0 25px #8ac8ff12}
+button.b{background:linear-gradient(180deg,#425d88,#253858);border-color:#b7c9e8}
+.round{box-shadow:0 4px 14px #0008;backdrop-filter:blur(5px)}
+#title{background:radial-gradient(ellipse at 50% 28%,#466e9b 0,#233a60 35%,#0b1428 78%)}
+#title h1{letter-spacing:5px}
 </style>
 </head>
 <body>
@@ -85,11 +93,11 @@ button.b small{display:block;font-size:13px;color:#c8d4ff;margin-top:3px}
 <div id="stick" class="hidden"><div id="knob"></div></div>
 <button id="btnA" class="round hidden">調べる</button>
 <button id="btnM" class="round hidden">メニュー</button>
-<button id="bAtk" class="round act hidden">攻撃</button><button id="bS" class="round act hidden">スキル</button><button id="bS2" class="round act hidden">空き</button><button id="bQ" class="round act hidden">0%</button><button id="bJ" class="round act hidden">ジャンプ</button><button id="bD" class="round act hidden">回避</button><button id="bP" class="round act hidden">回復</button>
+<button id="bAtk" class="round act hidden">通常攻撃</button><button id="bS" class="round act hidden">専用</button><button id="bS2" class="round act hidden">スキル1</button><button id="bQ" class="round act hidden">スキル2</button><button id="bJ" class="round act hidden">ジャンプ</button><button id="bD" class="round act hidden">ダッシュ</button>
 <div id="party" class="hidden"></div><div id="sta"><i></i></div><div id="notes"></div><div id="hurt"></div>
 <div id="title">
   <h1>星のかけら物語</h1>
-  <p>職業を選び、ギルドの依頼をこなす王道ファンタジーRPG</p>
+  <p>星々の世界を旅する3DファンタジーアクションRPG</p>
   <button class="b" id="tNew">はじめから</button>
   <button class="b" id="tCont">つづきから</button>
 </div>
@@ -135,7 +143,7 @@ const MON={
  snowman:["雪だるま兵","blob","#e8f4ff",1.2,1,1.1,.7], yeti:["雪男","golem","#b9d3e8",1.5,1.1,1,.7], icebat:["氷コウモリ","bat","#7fd8ee",.8,1.05,.9,1.4],
  skull:["骨剣士","skull","#e6e2d0",1,1.15,1.1,1], ghost:["さまよう霊","ghost","#9fb8ff",.9,1.05,1,1.1], golem:["岩ゴーレム","golem","#98836c",1.5,1.1,1.4,.5],
  dknight:["黒騎士","skull","#6b5b8f",1.3,1.15,1.2,1], imp:["小悪魔","imp","#d24a77",.9,1.1,.9,1.3],
- boss1:["洞窟の主 ガルド","golem","#4f9a5a",4.2,1.05,1,.8], boss2:["遺跡の守護者 ザハーク","bug","#e2a020",5,1.1,1.1,1], boss3:["星喰いの守護者 ノクス","demon","#7b2cbf",7,1.12,1.1,1.1]
+ boss1:["洞窟の主 ガルド","golem","#4f9a5a",4.2,1.05,1,.8], boss2:["砂の王 ザハーク","bug","#e2a020",5,1.1,1.1,1], boss3:["魔王 ノクス","demon","#7b2cbf",7,1.12,1.1,1.1]
 };
 const ZONES={
  plain:{lv:[1,3],m:["puni","puni","bat","shroom"]},
@@ -146,8 +154,8 @@ const ZONES={
 };
 const DUNGEONS={
  cave:{name:"みどりの洞窟",floors:2,lv:[3,5],m:["bat","puni","shroom","skull"],boss:"boss1",blv:6,seed:11,floor:"#6b5844",wall:"#2c2118"},
- ruins:{name:"古代遺跡",floors:3,lv:[8,11],m:["mummy","scorp","skull","ghost"],boss:"boss2",blv:12,seed:23,floor:"#b49a63",wall:"#5b4526"},
- castle:{name:"星守りの神殿",floors:3,lv:[14,16],m:["dknight","imp","ghost","golem"],boss:"boss3",blv:18,seed:37,floor:"#4b4266",wall:"#1a1430"}
+ ruins:{name:"砂の遺跡",floors:3,lv:[8,11],m:["mummy","scorp","skull","ghost"],boss:"boss2",blv:12,seed:23,floor:"#b49a63",wall:"#5b4526"},
+ castle:{name:"魔王の城",floors:3,lv:[14,16],m:["dknight","imp","ghost","golem"],boss:"boss3",blv:18,seed:37,floor:"#4b4266",wall:"#1a1430"}
 };
 
 /* ========== スキルツリー ========== */
@@ -178,7 +186,7 @@ const SK={
  tq1:{job:"thief",name:"千の稲妻",kind:"field",burst:1,r:5.5,pow:1.9,ticks:3,desc:"必殺技：稲妻で3回攻撃"},
  tq2:{job:"thief",name:"雷神乱舞",kind:"field",burst:1,r:6,pow:1.7,ticks:6,desc:"必殺技：怒涛の6連撃",req:"t4",lv:15,cost:4}
 };
-const FREE=["w1","m1","p1","t1","wq1","mq1","pq1","tq1"];
+const FREE=["w1","m1","p1","t1","w2","m2","p2","t2","w3","m3","p3","t3"];
 /* 能力アップ（4スタイル共通） */
 const PAS={
  atk:{name:"攻撃力",max:10,desc:"攻撃力+6%"},mag:{name:"魔力",max:10,desc:"魔力+6%"},
@@ -189,7 +197,7 @@ const PAS={
 };
 const rank=k=>S.tree[k]||0;
 const has=k=>FREE.includes(k)||!!S.tree[k];
-const spTotal=()=>S.lv*2-1+Object.keys(S.bosses).length*2;
+const spTotal=()=>S.spEarned||Math.max(0,S.lv-1)*5+Object.keys(S.bosses).length*2;
 const spUsed=()=>Object.keys(S.tree).reduce((a,k)=>a+(SK[k]?SK[k].cost:S.tree[k]),0);
 const sp=()=>spTotal()-spUsed();
 
@@ -236,7 +244,9 @@ function migrate(){
  if(!S.char)S.char=defaultChar();
  if(!S.tree)S.tree={};
  if(!S.eq){S.eq={};S.look={};S.owned={};for(const job in startWeapon){const main=startWeapon[job].replace(/_0$/,"_");for(let t=0;t<=(S.weapon||0);t++)if(WEAPONS[main+t])S.owned[main+t]=true;S.owned[startWeapon[job]]=true;S.eq[job]=WEAPONS[main+(S.weapon||0)]?main+(S.weapon||0):startWeapon[job]}}
- if(!S.slots){S.slots={};for(const job in startWeapon){const c=job[0];S.slots[job]=[c+"1",null,c+"q1"]}}
+ if(!S.slots){S.slots={};for(const job in startWeapon){const c=job[0];S.slots[job]=[c+"1",c+"2",c+"3"]}}
+ if(!S.titles)S.titles=[];if(!S.title)S.title="";if(!S.transfer)S.transfer={};if(!S.gacha)S.gacha={pulls:0,pity:0,featured:false};if(!S.chapter)S.chapter=1;
+ for(const job in startWeapon){const c=job[0];if(!S.slots[job])S.slots[job]=[c+"1",c+"2",c+"3"];if(!S.slots[job][0]||!SK[S.slots[job][0]]||SK[S.slots[job][0]].job!==job)S.slots[job][0]=c+"1";for(let i=1;i<=2;i++)if(!S.slots[job][i]||!SK[S.slots[job][i]])S.slots[job][i]=c+(i+1);}
  if(!S.armors){S.armors={};for(let t=0;t<=S.armor;t++)S.armors[t]=true}
 }
 
@@ -246,7 +256,7 @@ const W=128,H=112;
 const SOLID=new Set([1,2,3,7,8,11,12,15,21]);
 const TOWNS=[
  {id:"hajime",name:"はじまりの町",x:56,y:56,w:19,h:15,tier:1},
- {id:"oasis",name:"湖畔の町",x:99,y:66,w:19,h:15,tier:2},
+ {id:"oasis",name:"オアシスの町",x:99,y:66,w:19,h:15,tier:2},
  {id:"yuki",name:"雪あかりの村",x:48,y:14,w:19,h:15,tier:3}
 ];
 const ENTR=[{id:"cave",x:17,y:50},{id:"ruins",x:108,y:96},{id:"castle",x:101,y:15}];
@@ -306,9 +316,9 @@ function genWorld(){
   const{x,y,id,tier}=tw,add=(dx,dy,type,name,color,text)=>npcs.push({x:x+dx+.5,y:y+dy+.5,type,name,color,text,town:id,tier});
   add(3,5,"inn","宿屋","#e57fb0");add(15,5,"item","道具屋","#f0a030");add(3,13,"equip","武具屋","#8aa0b8");
   add(15,13,"elder",tier===1?"長老":tier===2?"町長":"村長","#a58be0");
-  const talk=[["西の森の奥には「みどりの洞窟」があるよ。","右上のミニマップを見れば迷わないよ。タップすると大きな地図になるんだ。","橋を渡った先には湖と古い遺跡があるんだって。"],
-   ["南東の古代遺跡には、強力な守護者がいるらしい…。","遺跡の魔物は手強い。装備を整えてから行きな。"],
-   ["北東の高原に星守りの神殿があるのよ。","2つの星のかけらがないと、神殿の奥へ進めないそうよ。"]][tier-1];
+  const talk=[["西の森の奥には「みどりの洞窟」があるよ。","右上のミニマップを見れば迷わないよ。タップすると大きな地図になるんだ。","橋を渡って東へ行くと砂漠があるんだって。"],
+   ["南の遺跡には砂の王が眠っている…。","砂漠の魔物は手強い。装備を整えてから行きな。"],
+   ["東の黒い大地に魔王の城があるのよ。","2つの星のかけらがないと、城の扉は開かないそうよ。"]][tier-1];
   add(6,9,"talk","町の人","#6cc070",talk);add(12,6,"talk","旅人","#c0a060",talk.slice().reverse());
   add(3,7,"talk","商人","#d0605a",["この町もずいぶん大きくなったろう？","武具屋では見た目だけを変える武器も売っているよ。"]);add(16,8,"talk","学者","#5878c0",["スキルツリーはメニューから開けるぞ。ポイントの振り直しは無料じゃ。","違う元素を重ねると強力な反応が起きるのじゃ。"]);add(8,13,"talk","子ども","#f0c040",["噴水きれいでしょ！","風の柱でジャンプすると空を飛べるんだよ！"]);
  }
@@ -350,7 +360,7 @@ function genDungeon(id,floor){
 let S=null,map=null,monsters=[],mode="title",grace=0,stepLock=null,moveDir={x:0,y:0},facing={x:0,y:1},walkT=0,areaName="",areaTimer=0,saveTimer=0,spawnTimer=0;
 function newState(job){
  const j=JOBS[job];
- const s={job,lv:1,exp:0,gold:60,hp:0,mp:0,weapon:0,armor:0,items:{potion:5,wing:1},map:"world",floor:0,x:65.5,y:63.8,town:"hajime",visited:{hajime:true},bosses:{},opened:{},quest:null,qdone:0};
+ const s={job,lv:1,exp:0,spEarned:0,gold:600,hp:0,mp:0,weapon:0,armor:0,items:{potion:5,wing:1},map:"world",floor:0,x:65.5,y:63.8,town:"hajime",visited:{hajime:true},bosses:{},opened:{},quest:null,qdone:0,chapter:1,titles:[],title:"",gacha:{pulls:0,pity:0,featured:false},transfer:{}};
  S=s;migrate();const st=stats();s.hp=st.hp;s.mp=st.mp;return s;
 }
 function stats(){
@@ -364,11 +374,11 @@ function stats(){
 }
 const critRate=job=>((job||S.job)==="thief"?.2:.07)+rank("crit")*.04+WT[curW(job).type].crit;
 const needExp=l=>Math.floor(12*Math.pow(l,1.75))+8;
-const MAXLV=30;
+const MAXLV=100;
 function gainExp(e){
  const msgs=[];S.exp+=e;
  while(S.lv<MAXLV&&S.exp>=needExp(S.lv)){
-  S.exp-=needExp(S.lv);const before=S.lv;S.lv++;const st=stats();S.hp=st.hp;S.mp=st.mp;
+  S.exp-=needExp(S.lv);const before=S.lv;S.lv++;S.spEarned=(S.spEarned||0)+rnd(3,7);const st=stats();S.hp=st.hp;S.mp=st.mp;
   msgs.push(`レベル ${S.lv} に上がった！ HPとMPが全回復！`);
   
  }
@@ -871,7 +881,9 @@ function drawMini(){
  g.fillStyle=Date.now()%600<300?"#ff0":"#f80";g.fillRect(S.x-1,S.y-1,2,2);g.restore();
 }
 function bigMap(){
- panel(`<h2>地図</h2><canvas id="bigmap"></canvas><p style="font-size:14px;margin-top:8px">🟡 現在地　⬜ 町／出口　🟥 ダンジョン・ボス</p>`,[["閉じる",closePanel]]);
+ const spots=[{id:"hajime",name:"はじまりの街",x:65.5,y:63.8},{id:"forest",name:"ささやきの森",x:35,y:27},{id:"lake",name:"星見の湖",x:89,y:45},{id:"ruins",name:"古代遺跡",x:108,y:96},{id:"castle",name:"星降る高原",x:101,y:15}];
+ const travel=spots.filter(q=>S.transfer?.[q.id]).map(q=>["🪽 "+q.name,()=>{closePanel();flash();setTimeout(()=>{S.map="world";S.floor=0;S.x=q.x;S.y=q.y;P.z=7;P.vz=0;P.sta=100;P.hold.jump=true;enterMap("world",0,q.x,q.y);P.z=7;P.vz=0;notify(q.name+"の上空に転移した！");save()},450)}]);
+ panel(`<h2>ワールドマップ</h2><canvas id="bigmap"></canvas><p style="font-size:14px;margin-top:8px">🟡 現在地　⬜ 街／転移スポット　🟥 ダンジョン</p><p>発見済み転移スポット：${travel.length}</p>`,travel.concat([["閉じる",closePanel]]));
  const c=$("bigmap"),s=6;c.width=map.w*s;c.height=map.h*s;const g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(miniBase,0,0,c.width,c.height);marks(g,s);
  const ell=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
  ell(g,S.x*s,S.y*s,8,"#000");ell(g,S.x*s,S.y*s,6,"#ff0");
@@ -894,7 +906,7 @@ function updateHud(){
  if(!S)return;const st=stats(),j=JOBS[S.job];
  $("hud").innerHTML=`<b>${esc(S.char.name)}　Lv ${S.lv}</b><div>${j.icon} ${j.name}［${EL[HEROES[S.job].el].n}］${sp()>0?`　<span style="color:#ffe066">🌳${sp()}pt</span>`:""}</div><div>HP ${S.hp}/${st.hp}</div><div class="bar hp"><i style="width:${S.hp/st.hp*100}%"></i></div><div>MP ${Math.floor(S.mp)}/${st.mp}</div><div class="bar mp"><i style="width:${S.mp/st.mp*100}%"></i></div><div class="bar xp"><i style="width:${S.lv>=MAXLV?100:S.exp/needExp(S.lv)*100}%"></i></div>💰 ${S.gold} G`;
 }
-function showUI(on){for(const i of["hud","mini","stick","btnA","btnM","bAtk","bS","bS2","bQ","bJ","bD","bP","party"])$(i).classList.toggle("hidden",!on);if(!on){$("sta").style.display="none";notes=[];drawNotes()}}
+function showUI(on){for(const i of["hud","mini","stick","btnA","btnM","bAtk","bS","bS2","bQ","bJ","bD"])$(i).classList.toggle("hidden",!on);if(!on){$("sta").style.display="none";notes=[];drawNotes()}}
 
 /* ========== タイトル・職業選択 ========== */
 function toTitle(){mode="title";S=null;map=null;showUI(false);$("overlay").classList.add("hidden");$("area").style.opacity=0;$("title").classList.remove("hidden");$("tCont").disabled=!load()}
@@ -909,13 +921,13 @@ function confirmJob(k){
  [["次へ：キャラクター作成",()=>creator(Object.assign(defaultChar(),{cloth:{warrior:0,mage:3,priest:4,thief:2}[k]}),c=>{newState(k);S.main=k;S.char=c;startGame();save();story()})],["選びなおす",chooseJob]]);
 }
 function story(){
- say("プロローグ","冒険者ギルドへようこそ！各地で見つかった「星のかけら」の調査を手伝ってください。<br>まずは西の<b>みどりの洞窟</b>、次に南東の<b>古代遺跡</b>を調査し、最後に北東の<b>星守りの神殿</b>の最深部を目指しましょう。",
+ say("プロローグ","空から落ちた「星」が砕け、魔王ノクスが目を覚ましました。<br>西の<b>みどりの洞窟</b>と南東の<b>砂の遺跡</b>で星のかけらを取り戻し、北東の<b>魔王の城</b>へ向かいましょう。",
  ()=>say("あそびかた","左側で移動、右側の空いた所をなぞると視点移動。<br><b>攻撃</b>（長押しで連続）・<b>スキル</b>・<b>必殺技</b>・<b>ジャンプ</b>・<b>回避</b><br>右の職業ボタンで<b>戦い方を切り替え</b>。<br>メニューの<b>スキルツリー</b>で技を解放してセットできます。違う元素を重ねると<b>元素反応</b>が起きます。<br>空中でジャンプを<b>押し続けると滑空</b>。光る<b>風の柱</b>で高く飛べます。<br>敵の<b style='color:#ff8a7a'>赤い円</b>は避けよう。",
  ()=>say("元素反応","炎＋氷＝融解（大ダメージ）<br>炎＋水＝蒸発（大ダメージ）<br>水＋氷＝凍結（動きを止める）<br>水＋雷＝感電（続けてダメージ）<br>炎＋雷＝過負荷（周りも爆発）<br>氷＋雷＝超電導（守りを下げる）<br><small>元素は、スキル・必殺技・3回目の攻撃でつきます。</small>")));
 }
 function startGame(){
- migrate();if(!S.main)S.main=S.job;P=null;resetAction();
- $("party").innerHTML="";for(const k in JOBS){const b=document.createElement("button");b.dataset.j=k;b.style.borderColor=EL[HEROES[k].el].c;b.textContent=`${JOBS[k].icon} ${JOBS[k].name}`;b.addEventListener("pointerdown",e=>{e.preventDefault();swap(k)});$("party").appendChild(b)}
+ migrate();if(!S.main)S.main=S.job;S.job=S.main;P=null;resetAction();
+ $("party").innerHTML="";$("party").classList.add("hidden");
  $("title").classList.add("hidden");$("overlay").classList.add("hidden");showUI(true);mode="play";
  camYaw=0;enterMap(S.map,S.floor,S.x,S.y);updateHud();
 }
@@ -958,17 +970,17 @@ function shopItem(msg){
 }
 const QUESTS=[null,["puni","bat","wolf"],["scorp","mummy","lizard"],["snowman","yeti","icebat"]];
 function elder(p){
- const main=!S.bosses.cave&&!S.bosses.ruins?"ギルドの調査依頼じゃ。まずは西の洞窟で星のかけらの反応を確かめてくれ（目安Lv5）。":!S.bosses.cave?"次は南東の古代遺跡を調査してくれ。":!S.bosses.ruins?"次は南東の古代遺跡の守護者を調査してくれ（目安Lv11）。":!S.bosses.castle?"かけらが揃った！北東の星守りの神殿へ向かい、最深部を調査するのじゃ（目安Lv16）。":"神殿の調査ご苦労だった！星の力の秘密が少しずつ明らかになってきたぞ！";
+ const main=!S.bosses.cave&&!S.bosses.ruins?"西の洞窟と南東の遺跡に、星のかけらがあるそうじゃ。まずは洞窟がよいぞ（目安Lv5）。":!S.bosses.cave?"残るかけらは西のみどりの洞窟じゃ。":!S.bosses.ruins?"残るかけらは南東の砂の遺跡じゃ（目安Lv11）。":!S.bosses.castle?"かけらが揃った！北東の魔王の城へ向かうのじゃ（目安Lv16）。":"魔王を倒してくれてありがとう！世界は平和になった！";
  const q=S.quest;
  if(q&&q.n>=q.need){
   S.gold+=q.gold;const m=gainExp(q.exp);S.quest=null;S.qdone++;S.items.hipotion=(S.items.hipotion||0)+1;save();
-  return say(p.name,`依頼達成だ！<br>${q.gold} G、経験値 ${q.exp}、上回復薬を受け取った。${m.length?"<br>"+m.join("<br>"):""}`);
+  return say(p.name,`依頼達成じゃ！<br>${q.gold} G、経験値 ${q.exp}、上回復薬を受け取った。${m.length?"<br>"+m.join("<br>"):""}`);
  }
  const btns=[];
  if(!q){const key=QUESTS[p.tier][S.qdone%3],need=4,gold=[0,80,220,420][p.tier],exp=[0,50,220,520][p.tier];
-  btns.push([`依頼を受ける：${MON[key][0]}を${need}体討伐`,()=>{S.quest={key,need,n:0,gold,exp};save();say(p.name,"依頼を受け付けた！達成したらギルドに報告してくれ。")},`報酬 ${gold} G・経験値 ${exp}`])}
+  btns.push([`依頼を受ける：${MON[key][0]}を${need}体討伐`,()=>{S.quest={key,need,n:0,gold,exp};save();say(p.name,"頼んだぞ！達成したら町の長に報告するのじゃ。")},`報酬 ${gold} G・経験値 ${exp}`])}
  btns.push(["話を終える",closePanel]);
- panel(`<h2>${p.name}・冒険者ギルド</h2><p>${main}</p>${q?`<p>依頼中：${MON[q.key][0]} ${q.n}/${q.need}</p>`:""}`,btns);
+ panel(`<h2>${p.name}</h2><p>${main}</p>${q?`<p>依頼中：${MON[q.key][0]} ${q.n}/${q.need}</p>`:""}`,btns);
 }
 
 /* ========== キャラ作成 ========== */
@@ -1007,11 +1019,11 @@ function treeMenu(tab){
  tab=tab||S.job;
  const keep=$("panel").scrollTop,same=$("panel").querySelector(".tree");
  const s=stats(),c=tab[0],node=(k)=>{const a=SK[k],got=has(k),ok=!got&&(!a.req||has(a.req))&&S.lv>=(a.lv||1)&&sp()>=a.cost,slot=S.slots[tab].indexOf(k);
-  return`<button class="node ${got?"got":ok?"can":""}" data-n="${k}"><b>${a.name}</b><small>${got?(slot>=0?["スキル1にセット中","スキル2にセット中","必殺技にセット中"][slot]:"解放済み・タップでセット"):`Lv${a.lv}・${a.cost}pt${a.req&&!has(a.req)?`・要「${SK[a.req].name}」`:""}`}</small></button>`};
- panel(`<h2>スキルツリー　<small>残り ${sp()} pt</small></h2>${jobTabs(tab)}<div class="tree"><p><small>レベルアップで2pt、ボス討伐で2pt。タップで解放・セットします。</small></p>
+  return`<button class="node ${got?"got":ok?"can":""}" data-n="${k}"><b>${a.name}</b><small>${got?(slot===0?"職業専用スキル":slot===1?"自由スキル1にセット中":slot===2?"自由スキル2にセット中":"解放済み・タップでセット"):`Lv${a.lv}・${a.cost}pt${a.req&&!has(a.req)?`・要「${SK[a.req].name}」`:""}`}</small></button>`};
+ panel(`<h2>スキルツリー　<small>残り ${sp()} pt</small></h2>${jobTabs(tab)}<div class="tree"><p><small>レベルアップで3〜7pt、ボス討伐でも獲得。最初の枠は職業専用、残り2枠は自由に装備できます。</small></p>
  <h3>スキル</h3><div class="chain">${[1,2,3,4].map(i=>node(c+i)).join("<i>▼</i>")}</div><h3>必殺技</h3><div class="chain">${node(c+"q1")}<i>▼</i>${node(c+"q2")}</div>
  <h3>能力アップ（全スタイル共通）</h3><p>HP ${s.hp}／MP ${s.mp}／攻撃 ${s.atk}／守備 ${s.def}／魔力 ${s.mag}／会心 ${Math.round(critRate(tab)*100)}%</p><div class="pas">${Object.entries(PAS).map(([k,a])=>{const r=rank(k),lock=a.req&&rank(a.req)<a.need,ok=!lock&&r<a.max&&sp()>0;return`<button class="node ${r?"got":ok?"can":""}" data-p="${k}"><b>${a.name} ${r}/${a.max}</b><small>${lock?`要「${PAS[a.req].name}」${a.need}`:a.desc+"（1pt）"}</small></button>`}).join("")}</div></div>`,
- [["↺ ポイントを全部振り直す（無料）",()=>{S.tree={};for(const j in S.slots){const c=j[0];S.slots[j]=[c+"1",null,c+"q1"]}clampHp();save();treeMenu(tab)}],["もどる",menu]]);
+ [["↺ ポイントを全部振り直す（無料）",()=>{S.tree={};for(const j in S.slots){const c=j[0];S.slots[j]=[c+"1",c+"2",c+"3"]}clampHp();save();treeMenu(tab)}],["もどる",menu]]);
  if(same)$("panel").scrollTop=keep;
  bindTabs(treeMenu);
  for(const b of $("panel").querySelectorAll("[data-p]"))b.onclick=()=>{const k=b.dataset.p,a=PAS[k];if(sp()<1||rank(k)>=a.max||(a.req&&rank(a.req)<a.need))return;const o=stats();S.tree[k]=rank(k)+1;const n=stats();S.hp+=n.hp-o.hp;S.mp+=n.mp-o.mp;save();updateHud();treeMenu(tab)};
@@ -1020,9 +1032,9 @@ function treeMenu(tab){
   slotMenu(tab,k)};
 }
 function slotMenu(tab,k){
- const a=SK[k],set=i=>{const sl=S.slots[tab],j=sl.indexOf(k);if(j>=0)sl[j]=sl[i];sl[i]=k;save();treeMenu(tab)};
+ const a=SK[k],set=i=>{if(i===0)return;const sl=S.slots[tab];sl[i]=k;save();treeMenu(tab)};
  panel(`<h2>${a.name}</h2><p>${a.desc}${a.burst?"":`<br>再使用 ${a.cd}秒／消費MP ${Math.ceil(stats().mp*a.mp)}`}</p><p><small>どのボタンにセットしますか？</small></p>`,
-  (a.burst?[["必殺技ボタンにセット",()=>set(2),SK[S.slots[tab][2]].name+" と交換"]]:[0,1].map(i=>[`スキル${i+1}にセット`,()=>set(i),S.slots[tab][i]?"今："+SK[S.slots[tab][i]].name:"空き"])).concat([["もどる",()=>treeMenu(tab)]]));
+  (a.burst?[["必殺技ボタンにセット",()=>set(2),SK[S.slots[tab][2]].name+" と交換"]]:[1,2].map(i=>[`自由スキル${i}にセット`,()=>set(i),S.slots[tab][i]?"今："+SK[S.slots[tab][i]].name:"空き"])).concat([["もどる",()=>treeMenu(tab)]]));
 }
 function shopEquip(tier,tab,msg){
  tab=tab||S.job;const range=[[1,2],[2,3],[3,4]][tier-1];
@@ -1035,7 +1047,20 @@ function shopEquip(tier,tab,msg){
 /* ========== メニュー ========== */
 function menu(){
  if(mode!=="play"&&mode!=="panel"&&mode!=="create")return;
- panel(`<h2>メニュー　<small>${esc(S.char.name)}　Lv ${S.lv}　${S.gold} G</small></h2>`,[["📊 ステータス",status],[`🌳 スキルツリー${sp()>0?`（${sp()}pt）`:""}`,()=>treeMenu()],["⚔️ 装備",()=>equipMenu()],["👗 見た目",()=>lookMenu()],["🎒 持ち物",()=>bag()],["🗺 地図",bigMap],["📜 目的",goals],["💾 セーブ",()=>say("セーブ",save()?"セーブしました。":"このブラウザでは保存できませんでした。プライベートブラウズを解除してください。",menu)],["🏠 タイトルへ",()=>{save();toTitle()}],["閉じる",closePanel]],true);
+ panel(`<h2>冒険メニュー　<small>${esc(S.char.name)}　Lv ${S.lv}　${S.gold} G</small></h2>`,[["📊 ステータス",status],[`🌳 職業別スキルツリー（${sp()}pt）`,()=>treeMenu()],["⚔️ 武器・防具",()=>equipMenu()],["👗 キャラクター外見",()=>lookMenu()],["✨ 星晶召喚（ガチャ）",gachaMenu],["🏅 称号",titleMenu],["🎒 持ち物",()=>bag()],["🗺 ワールドマップ・転移",bigMap],["📜 目的",goals],["💾 セーブ",()=>say("セーブ",save()?"セーブしました。":"このブラウザでは保存できませんでした。プライベートブラウズを解除してください。",menu)],["🏠 タイトルへ",()=>{save();toTitle()}],["閉じる",closePanel]],true);
+}
+
+function titleMenu(){
+ const list=(S.titles||[]).map(t=>[`${S.title===t?"✅ ":""}${t}`,()=>{S.title=t;save();titleMenu()},"オンライン時のみ名前の上に表示"]);
+ panel(`<h2>🏅 称号</h2><p>装備中：${S.title||"なし"}<br>所持称号：${(S.titles||[]).length}個</p><p><small>称号のレア度は★1〜★5。オンラインロビー・ダンジョン・闘技場でのみ表示されます。</small></p>`,list.concat([["称号を外す",()=>{S.title="";save();titleMenu()}],["もどる",menu]]));
+}
+function gachaMenu(){
+ const pity=S.gacha?.pity||0;
+ panel(`<h2>✨ 星晶召喚</h2><p>星晶を使って冒険者や武器を召喚する。<br>★5確定まで：${Math.max(0,80-pity)}回（仮設定）<br>召喚回数：${S.gacha?.pulls||0}</p><p><small>★5は低確率。一定回数で★5確定。ピックアップ以外の★5が出る場合もあります。</small></p>`,[["1回召喚（100星晶）",()=>pullGacha(1)],["10回召喚（1000星晶）",()=>pullGacha(10)],["もどる",menu]]);
+}
+function pullGacha(n){
+ if(S.gold<n*100)return say("星晶が足りない","所持ゴールドを星晶の代わりに使う体験版仕様です。",gachaMenu);
+ S.gold-=n*100;let got=[];for(let i=0;i<n;i++){S.gacha.pulls++;S.gacha.pity++;let five=Math.random()<.012||S.gacha.pity>=80;if(five){S.gacha.pity=0;let char=Math.random()<.5;let name=char?pick(["セレナ・ルミナス","カイル・ヴァレン","ミレイユ","レオンハルト"]):pick(["星喰いの剣","蒼天の長弓","月影の魔杖","竜王の槍"]);got.push("★5 "+name);if(char){S.titles=S.titles||[];if(!S.titles.includes("星晶に選ばれし者"))S.titles.push("星晶に選ばれし者")} }else{got.push((Math.random()<.22?"★4 ":"★3 ")+pick(["冒険者の剣","蒼石の杖","守護の鎧","旅人の弓","星屑の護符"]))}}save();updateHud();panel(`<h2>✨ 召喚結果</h2><p>${got.map(x=>"・"+x).join("<br>")}</p><p>天井まであと${80-S.gacha.pity}回</p>`,[["もう一度",gachaMenu],["閉じる",menu]]);
 }
 function status(){
  const j=JOBS[S.job],h=HEROES[S.job],s=stats(),sl=S.slots[S.job];
@@ -1054,7 +1079,7 @@ function warp(){
 }
 function goals(){
  const m=(f,t)=>`${f?"✅":"⬜"} ${t}`;
- panel(`<h2>冒険の目的</h2><p>${m(S.bosses.cave,"みどりの洞窟（西）で星のかけらを取る　目安Lv5")}<br>${m(S.bosses.ruins,"古代遺跡（南東）で星のかけらを取る　目安Lv11")}<br>${m(S.bosses.castle,"星守りの神殿（北東）を最深部まで調査する　目安Lv16")}</p><p>${S.quest?`依頼：${MON[S.quest.key][0]} ${S.quest.n}/${S.quest.need}${S.quest.n>=S.quest.need?"（町の長に報告しよう）":""}`:"受けている依頼はありません。"}</p>`,[["もどる",menu]]);
+ panel(`<h2>冒険の目的</h2><p>${m(S.bosses.cave,"みどりの洞窟（西）で星のかけらを取る　目安Lv5")}<br>${m(S.bosses.ruins,"砂の遺跡（南東）で星のかけらを取る　目安Lv11")}<br>${m(S.bosses.castle,"魔王の城（北東）で魔王を倒す　目安Lv16")}</p><p>${S.quest?`依頼：${MON[S.quest.key][0]} ${S.quest.n}/${S.quest.need}${S.quest.n>=S.quest.need?"（町の長に報告しよう）":""}`:"受けている依頼はありません。"}</p>`,[["もどる",menu]]);
 }
 
 /* ========== アクション戦闘 ========== */
@@ -1112,11 +1137,11 @@ function kill(m){
  if(!m.boss&&Math.random()<.15){const k=S.lv>8?"hipotion":"potion";S.items[k]=(S.items[k]||0)+1;notify(ITEMS[k].name+"を拾った")}
  if(m.boss){const id=m.zone;S.bosses[id]=true;zonesFx=[];
   if(id==="castle"){save();resetStick();ending()}
-  else{S.items.elixir=(S.items.elixir||0)+1;save();resetStick();say("勝利！",`<b>星のかけら</b>と星のしずくを手に入れた！${castleOpen()?"<br>2つのかけらが輝き、星守りの神殿の扉が開いた！":""}`)}}
+  else{S.items.elixir=(S.items.elixir||0)+1;save();resetStick();say("勝利！",`<b>星のかけら</b>と星のしずくを手に入れた！${castleOpen()?"<br>2つのかけらが輝き、魔王の城の扉が開いた！":""}`)}}
  updateHud();
 }
 function ending(){
- panel(`<h2>🌟 エンディング 🌟</h2><p>神殿の最深部に眠る力が目覚め、星の光が世界へ戻っていきました。</p><p>仲間たちの旅は、いつまでも語り継がれることでしょう。</p><p>クリアレベル：${S.lv}<br><br><b>THE END</b>　―　遊んでくれてありがとう！</p>`,[["冒険を続ける",closePanel],["タイトルへ",toTitle]]);
+ panel(`<h2>🌟 エンディング 🌟</h2><p>魔王ノクスは倒れ、星の光が空へと戻っていきました。</p><p>仲間たちの旅は、いつまでも語り継がれることでしょう。</p><p>クリアレベル：${S.lv}<br><br><b>THE END</b>　―　遊んでくれてありがとう！</p>`,[["冒険を続ける",closePanel],["タイトルへ",toTitle]]);
 }
 /* 一番近い敵の方を向く */
 function aim(range){
@@ -1151,6 +1176,8 @@ function skill(i=0){
  updateHud();
 }
 function ultimate(){
+ return skill(2);
+ /* legacy ultimate disabled */
  if(mode!=="play"||P.energy<100)return;const a=SK[S.slots[S.job][2]],h=HEROES[S.job],s=stats();P.energy=0;P.inv=1;P.swing=.5;flash();
  toast("✦ "+a.name+" ✦",S.x,S.y,2.8,EL[h.el].c,28);
  if(a.heal)S.hp=Math.min(s.hp,S.hp+Math.floor(s.hp*a.heal));
@@ -1231,11 +1258,10 @@ function updateEffects(dt){
 }
 function updateButtons(){
  const h=HEROES[S.job],sl=S.slots[S.job];
- [["bS",sl[0]],["bS2",sl[1]]].forEach(([id,k],i)=>{const cd=k?Math.max(0,P.cd[k]||0):0,b=$(id),t=cd>0?cd.toFixed(1):k?SK[k].name:"空き";if(b.textContent!==t)b.textContent=t;b.style.opacity=cd>0||!k?.5:1;b.style.borderColor=EL[h.el].c});
- $("bQ").textContent=P.energy>=100?"必殺！":Math.floor(P.energy)+"%";$("bQ").style.background=`conic-gradient(${EL[h.el].c} ${P.energy*3.6}deg,rgba(20,28,60,.8) 0)`;$("bQ").classList.toggle("ready",P.energy>=100);
- $("bP").textContent="回復 "+((S.items.potion||0)+(S.items.hipotion||0)+(S.items.elixir||0));
+ [["bS",sl[0]],["bS2",sl[1]],["bQ",sl[2]]].forEach(([id,k],i)=>{const cd=k?Math.max(0,P.cd[k]||0):0,b=$(id),t=cd>0?cd.toFixed(1):k?SK[k].name:"空き";if(b.textContent!==t)b.textContent=t;b.style.opacity=cd>0||!k?.5:1;b.style.borderColor=EL[h.el].c});
+ 
  $("sta").style.display=P.sta<99?"block":"none";$("sta").firstChild.style.width=P.sta+"%";
- for(const b of $("party").children)b.classList.toggle("on",b.dataset.j===S.job);
+ 
 }
 
 /* ========== 更新 ========== */
@@ -1260,12 +1286,13 @@ function update(dt){
  grace-=dt;
  updateAction(dt);if(mode!=="play")return;
  const tx=Math.floor(S.x),ty=Math.floor(S.y),here=tx+","+ty;
+ if(map.type==="world"&&S.chapter>=2){const spots=[{id:"hajime",name:"はじまりの街",x:65.5,y:63.8},{id:"forest",name:"ささやきの森",x:35,y:27},{id:"lake",name:"星見の湖",x:89,y:45},{id:"ruins",name:"古代遺跡",x:108,y:96},{id:"castle",name:"星降る高原",x:101,y:15}];for(const q of spots)if(!S.transfer[q.id]&&Math.hypot(S.x-q.x,S.y-q.y)<2.4){S.transfer[q.id]=true;notify("✨ 新しい転移スポットを発見！「"+q.name+"」");save()}}
  if(stepLock&&stepLock!==here)stepLock=null;
  if(!stepLock&&P.z<.1){
   if(map.type==="world"){
    const e=ENTR.find(e=>e.x===tx&&e.y===ty);
    if(e){stepLock=here;const d=DUNGEONS[e.id];
-    if(e.id==="castle"&&!castleOpen())return say("星守りの神殿","扉は固く閉ざされている。<br>2つの<b>星のかけら</b>が必要なようだ。");
+    if(e.id==="castle"&&!castleOpen())return say("魔王の城","扉は固く閉ざされている。<br>2つの<b>星のかけら</b>が必要なようだ。");
     return panel(`<h2>${d.name}</h2><p>推奨レベル：${d.lv[0]}〜${d.blv}${S.bosses[e.id]?"<br>（ボス討伐済み）":""}</p>`,[["中に入る",()=>{closePanel();const u=genDungeon(e.id,1).up;enterMap(e.id,1,u.x+.5,u.y+.5);save()}],["やめておく",closePanel]]);
    }
   }else{
@@ -1285,7 +1312,7 @@ function update(dt){
  let name;const t=townAt(S.x,S.y);
  if(t){name="🏠 "+t.name;if(!S.visited[t.id]||S.town!==t.id){S.visited[t.id]=true;S.town=t.id;save()}}
  else if(map.type==="dungeon")name=`${DUNGEONS[map.id].name} ${map.floor}階`;
- else name={plain:"はじまり平原",forest:"ささやきの森",desert:"湖畔の草原",snow:"白銀の雪原",dark:"闇の大地"}[map.z[ty*W+tx]];
+ else name={plain:"はじまり平原",forest:"ささやきの森",desert:"灼熱の砂漠",snow:"白銀の雪原",dark:"闇の大地"}[map.z[ty*W+tx]];
  if(name!==areaName){areaName=name;$("area").textContent=name;$("area").style.opacity=1;areaTimer=2.5}
  if(areaTimer>0){areaTimer-=dt;if(areaTimer<=0)$("area").style.opacity=0}
  saveTimer+=dt;if(saveTimer>10){saveTimer=0;save()}
@@ -1302,7 +1329,7 @@ function loop(t){
 
 /* ========== 入力 ========== */
 const keys={};
-window.addEventListener("keydown",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(mode==="play"){if(k===" "){e.preventDefault();if(!e.repeat)jumpPress()}if(k==="f"||k==="Enter")interact();if(k==="k")skill(0);if(k==="i")skill(1);if(k==="l")ultimate();if(k==="h")quickHeal();if(k==="Shift")dash();const n="1234".indexOf(k);if(n>=0)swap(Object.keys(JOBS)[n])}if(k==="m"||k==="Escape"){if(mode==="play")menu()}});
+window.addEventListener("keydown",e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(mode==="play"){if(k===" "){e.preventDefault();if(!e.repeat)jumpPress()}if(k==="f"||k==="Enter")interact();if(k==="k")skill(0);if(k==="i")skill(1);if(k==="l")skill(2);if(k==="Shift")dash();}if(k==="m"||k==="Escape"){if(mode==="play")menu()}});
 window.addEventListener("keyup",e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
 let stickId=null,sx=0,sy=0;
 const stick=$("stick"),knob=$("knob");
@@ -1324,7 +1351,7 @@ for(const ev of["pointerup","pointercancel"])window.addEventListener(ev,e=>{if(e
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(S)save();setTimeout(()=>location.reload(),300)});
 for(const ev of["pointerup","pointercancel"])window.addEventListener(ev,e=>{if(e.pointerId===stickId)resetStick()});
 $("btnA").addEventListener("pointerdown",e=>{e.preventDefault();setTimeout(interact,60)});
-for(const[id,fn,hold]of[["bAtk",attack,"atk"],["bS",()=>skill(0)],["bS2",()=>skill(1)],["bQ",ultimate],["bJ",jumpPress,"jump"],["bD",dash],["bP",quickHeal]]){
+for(const[id,fn,hold]of[["bAtk",attack,"atk"],["bS",()=>skill(0)],["bS2",()=>skill(1)],["bQ",()=>skill(2)],["bJ",jumpPress,"jump"],["bD",dash]]){
  const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();if(mode!=="play")return;if(hold){P.hold[hold]=e.pointerId+1}fn()});
  if(hold)for(const ev of["pointerup","pointercancel"])window.addEventListener(ev,e=>{if(P&&P.hold[hold]===e.pointerId+1)delete P.hold[hold]});
 }
