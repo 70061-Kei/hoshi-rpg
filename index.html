@@ -511,6 +511,9 @@ function heroModel(c){
   const sk=LOOK.skin[c.skin],hair=LOOK.hair[c.hair],eye=LOOK.eye[c.eye],col=LOOK.cloth[c.cloth],dk=shade(col,.7),o=c.outfit,st=c.style;
   if(o===2)cone(m,0,.05,0,.36,.7,col,12);else cone(m,0,.24,0,o===3?.34:.28,.42,col,10);
   box(m,0,.45,0,.3,.28,.2,col);box(m,0,.44,0,.33,.06,.23,"#c9962e");
+  // 全身シルエット：腕・手袋・脚・ブーツを装備色に合わせて立体化
+  for(const d of[-1,1]){limb(m,[[d*.17,.56,0,.075],[d*.27,.34,.02,.065],[d*.30,.16,.06,.055]],dk,{n:7,tex:.16});ball(m,d*.30,.13,.07,.075,.075,.075,sk,7,5);}
+  for(const d of[-1,1]){box(m,d*.105,.015,.015,.105,.30,.13,shade(col,.72));box(m,d*.105,-.12,.075,.14,.09,.23,"#443b39");box(m,d*.105,.16,.02,.13,.06,.15,"#c49a55");}
   if(o===0)box(m,0,.5,.105,.07,.2,.02,"#fff4d0");
   if(o===1){box(m,0,.5,.015,.34,.21,.22,"#c4ccd8");for(const d of[-1,1])ball(m,d*.22,.71,0,.11,.08,.12,"#dfe6f0",8,5);box(m,0,.54,.13,.08,.12,.02,col)}
   if(o===3){box(m,0,.2,-.09,.4,.5,.07,dk);for(const d of[-1,1])box(m,d*.12,.22,.17,.1,.5,.05,col);for(let i=0;i<3;i++)ball(m,.05,.5+i*.07,.115,.018,.018,.012,"#ffe27a",5,3)}
@@ -686,12 +689,20 @@ function windows(m,x,y,z,w,floors,lit){
 /* x,y=左上タイル, w,d=大きさ, floors=階数 */
 function cityBuilding(m,x,y,w,d,floors,tier,seed,shop){
  const C=CITY[tier-1],r=seeded(seed),wall=C.wall[seed%4],H=.95+(floors-1)*.72,X=x+w/2,Z=y+d/2,W_=w-.16,D=d-.2,front=Z+D/2,back=Z-D/2;
- box(m,X,0,Z,W_+.06,.18,D+.06,"#7c746a");box(m,X,.18,Z,W_,H-.18,D,wall);
- for(let f=1;f<floors;f++)box(m,X,.92+(f-1)*.72,Z,W_+.07,.07,D+.07,C.trim);
+ box(m,X,0,Z,W_+.18,.22,D+.18,"#655e58");box(m,X,.18,Z,W_,H-.18,D,wall);
+ // 石造りの基壇・木組み・階層ごとの張り出しで街並みに奥行きを追加
+ for(let f=1;f<floors;f++){const yy=.92+(f-1)*.72;box(m,X,yy,Z,W_+.16,.09,D+.14,C.trim);box(m,X,yy+.10,Z,W_+.04,.035,D+.04,shade(C.trim,.72));
+  for(let k=0;k<=Math.floor(w);k++)box(m,X-W_/2+.18+k*(W_-.36)/Math.max(1,Math.floor(w)),yy+.38,front-.015,.055,.62,.055,shade(C.trim,.78));}
+ for(const ex of[-1,1])for(let f=0;f<floors;f++)box(m,X+ex*(W_/2-.07),.28+f*.72,front+.025,.10,.62,.09,C.trim);
  for(const ex of[-1,1])box(m,X+ex*(W_/2-.04),.18,front,.12,H-.18,.07,C.trim);
  if(floors>1){windows(m,X,1.12,front+.01,W_-.2,floors-1,seed);windows(m,X,1.12,back-.01,W_-.2,floors-1,seed+1);
   for(const ex of[-1,1])for(let f=0;f<floors-1;f++)for(let i=0;i<Math.floor(D);i++){const zz=back+D*(i+.5)/Math.floor(D);box(m,X+ex*W_/2,1.12+f*.72,zz,.05,.44,.36,(i+f+seed)%3?"#6a9cc4":"#ffe49a")}}
- box(m,X,.18,front+.02,.62,.7,.05,"#5a3820");box(m,X+.18,.5,front+.06,.07,.07,.04,"#f2cd4a");
+ box(m,X,.18,front+.02,.72,.72,.07,"#493326");box(m,X,.5,front+.065,.12,.12,.035,"#f4d47a");
+ // 扉のアーチと小さな石段
+ cone(m,X,.82,front+.04,.47,.24,C.trim,8);box(m,X,.06,front+.25,.95,.12,.38,"#9b9285");
+ if(floors>1){for(const ex of[-1,1]){box(m,X+ex*(W_*.32),H+.22,front+.03,.10,.52,.10,C.trim);box(m,X+ex*(W_*.32),H+.49,front+.03,.18,.08,.18,C.trim)}}
+ // 屋根の棟飾り・煙突
+ box(m,X,H+Math.min(1.05,d*.34)+.12,Z,.10,.28,.10,"#75665b");
  for(const ex of[-1,1]){const wx=X+ex*(W_/2-.52);if(w>=3){box(m,wx,.3,front+.01,.68,.54,.05,"#5a4a3c");box(m,wx,.34,front+.03,.58,.46,.05,"#a8dcf4")}}
  if(shop){const a=AWN[shop],n=8;for(let i=0;i<n;i++){const aw=(W_-.3)/n,ax=X-(W_-.3)/2+aw*i,c_=i%2?"#f8f4e8":a;quad(m,[ax,1.08,front],[ax+aw,1.08,front],[ax+aw,.88,front+.5],[ax,.88,front+.5],c_,[ax,0,front-1]);quad(m,[ax,.88,front+.5],[ax+aw,.88,front+.5],[ax+aw,.8,front+.5],[ax,.8,front+.5],c_)}
   box(m,X,1.2,front+.1,1.2,.34,.08,"#3a2a1c",a);box(m,X,1.26,front+.15,1.0,.22,.03,a);
@@ -735,7 +746,7 @@ function addTile(m,mp,x,y){
   return}
  let g=GROUND[id];if(id===7||id===8){const t=TOWNS.find(a=>x>=a.x-3&&x<a.x+a.w+3&&y>=a.y-5&&y<a.y+a.h+4);g=t?CITY[t.tier-1].pave:GROUND[0]}
  flat(shade(g,k*(.95+r()*.1)),0);
- if(id===1){box(m,X,0,Z,.18,.45,.18,"#6e4a28");cone(m,X,.3,Z,.55,.85+r()*.3,"#23662c",7);cone(m,X,.75,Z,.4,.7+r()*.2,"#318a3a",7)}
+ if(id===1){const h=.85+r()*.25;box(m,X,0,Z,.20,.62,.20,"#6e4a28");cone(m,X,.30,Z,.62,h,"#1d5d35",9);cone(m,X,.78,Z,.48,.78,"#2d8141",9);cone(m,X,1.18,Z,.30,.52,"#4a9b50",8);for(let i=0;i<3;i++){const a=i*2.094;ball(m,X+Math.cos(a)*.32,.72,Z+Math.sin(a)*.32,.20,.23,.20,"#3b9146",7,5)}}
  else if(id===12){box(m,X,0,Z,.18,.4,.18,"#6e4a28");cone(m,X,.25,Z,.55,.8,"#2d6b57",7);cone(m,X,.7,Z,.4,.65,"#35806a",7);cone(m,X,1.08,Z,.23,.36,"#ffffff",7)}
  else if(id===2){const h=1.1+r()*1.1,tx=X+(r()-.5)*.4,tz=Z+(r()-.5)*.4;cone(m,X,0,Z,.8,h,shade("#8b7a66",.85+r()*.3),5,[tx,h,tz]);if(h>1.6)cone(m,X+(tx-X)*.72,h*.72,Z+(tz-Z)*.72,.25,h*.3,"#f2f2f2",5,[tx,h+.03,tz])}
  else if(id===11){box(m,X,0,Z,.24,1,.24,"#2f8a4a");for(const d of[-1,1]){const h=.4+(d>0?.18:0);box(m,X+d*.22,h,Z,.24,.14,.14,"#2f8a4a");box(m,X+d*.33,h,Z,.14,.4,.14,"#35964f")}}
@@ -793,7 +804,7 @@ let curVP=null;
 function project(x,y,z){const m=curVP,w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<=0)return null;return[((m[0]*x+m[4]*y+m[8]*z+m[12])/w+1)/2*VW,(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)/2*VH]}
 function label(t,x,y,z,col){const p=project(x,y,z);if(!p)return;lx.font="bold 14px sans-serif";lx.textAlign="center";lx.lineWidth=3;lx.strokeStyle="#000a";lx.strokeText(t,p[0],p[1]);lx.fillStyle=col||"#fff";lx.fillText(t,p[0],p[1])}
 
-const SKY={plain:["#4f9fe8",[.80,.91,.98]],forest:["#4a98b8",[.72,.88,.84]],desert:["#7fb0e0",[.98,.87,.66]],snow:["#7a9fd0",[.86,.90,.97]],dark:["#150a28",[.36,.2,.46]]};
+const SKY={plain:["#62b4f4",[.84,.93,1.0]],forest:["#55a9bd",[.76,.91,.88]],desert:["#86b8e5",[1.0,.91,.75]],snow:["#86b5e8",[.91,.95,1.0]],dark:["#171b3b",[.42,.34,.60]]};
 let skyNow="";
 function render(time){
  lx.setTransform(DPR,0,0,DPR,0,0);lx.clearRect(0,0,VW,VH);
