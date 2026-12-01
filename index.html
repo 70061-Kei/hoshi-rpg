@@ -89,7 +89,7 @@ button.b small{display:block;font-size:13px;color:#c8d4ff;margin-top:3px}
 <div id="party" class="hidden"></div><div id="sta"><i></i></div><div id="notes"></div><div id="hurt"></div>
 <div id="title">
   <h1>星のかけら物語</h1>
-  <p>職業と装備を選び、広い世界を冒険するファンタジーRPG</p>
+  <p>職業を選び、ギルドの依頼をこなす王道ファンタジーRPG</p>
   <button class="b" id="tNew">はじめから</button>
   <button class="b" id="tCont">つづきから</button>
 </div>
@@ -99,7 +99,7 @@ button.b small{display:block;font-size:13px;color:#c8d4ff;margin-top:3px}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const SAVE_KEY="hoshi_no_kakera_save_v2";
+const SAVE_KEY="hoshi_no_kakera_save_v1";
 const TS=48;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -135,19 +135,19 @@ const MON={
  snowman:["雪だるま兵","blob","#e8f4ff",1.2,1,1.1,.7], yeti:["雪男","golem","#b9d3e8",1.5,1.1,1,.7], icebat:["氷コウモリ","bat","#7fd8ee",.8,1.05,.9,1.4],
  skull:["骨剣士","skull","#e6e2d0",1,1.15,1.1,1], ghost:["さまよう霊","ghost","#9fb8ff",.9,1.05,1,1.1], golem:["岩ゴーレム","golem","#98836c",1.5,1.1,1.4,.5],
  dknight:["黒騎士","skull","#6b5b8f",1.3,1.15,1.2,1], imp:["小悪魔","imp","#d24a77",.9,1.1,.9,1.3],
- boss1:["洞窟の主 ガルド","golem","#4f9a5a",4.2,1.05,1,.8], boss2:["古代樹の守護者","tree","#6a9a3c",5,1.1,1.1,1], boss3:["星守りの騎士","golem","#7b9bcf",7,1.12,1.1,1.1]
+ boss1:["洞窟の主 ガルド","golem","#4f9a5a",4.2,1.05,1,.8], boss2:["遺跡の守護者 ザハーク","bug","#e2a020",5,1.1,1.1,1], boss3:["星喰いの守護者 ノクス","demon","#7b2cbf",7,1.12,1.1,1.1]
 };
 const ZONES={
  plain:{lv:[1,3],m:["puni","puni","bat","shroom"]},
  forest:{lv:[3,6],m:["wolf","treant","bee","shroom"]},
- desert:{lv:[7,10],m:["wolf","treant","bee"]},
+ desert:{lv:[7,10],m:["scorp","mummy","lizard"]},
  snow:{lv:[10,13],m:["snowman","yeti","icebat","wolf"]},
  dark:{lv:[14,16],m:["dknight","imp","golem"]}
 };
 const DUNGEONS={
  cave:{name:"みどりの洞窟",floors:2,lv:[3,5],m:["bat","puni","shroom","skull"],boss:"boss1",blv:6,seed:11,floor:"#6b5844",wall:"#2c2118"},
- ruins:{name:"古代樹の遺跡",floors:3,lv:[8,11],m:["mummy","scorp","skull","ghost"],boss:"boss2",blv:12,seed:23,floor:"#b49a63",wall:"#5b4526"},
- castle:{name:"星守りの古城",floors:3,lv:[14,16],m:["dknight","imp","ghost","golem"],boss:"boss3",blv:18,seed:37,floor:"#4b4266",wall:"#1a1430"}
+ ruins:{name:"古代遺跡",floors:3,lv:[8,11],m:["mummy","scorp","skull","ghost"],boss:"boss2",blv:12,seed:23,floor:"#b49a63",wall:"#5b4526"},
+ castle:{name:"星守りの神殿",floors:3,lv:[14,16],m:["dknight","imp","ghost","golem"],boss:"boss3",blv:18,seed:37,floor:"#4b4266",wall:"#1a1430"}
 };
 
 /* ========== スキルツリー ========== */
@@ -210,10 +210,15 @@ const WNAMES={
  thief:{dagger:["短剣","鋭いダガー","忍びの刃","影の双剣","星影の刃"],claw:["鉄の爪","鋼の爪","魔獣の爪","星の爪"],katana:["打刀","名刀・霧雨","妖刀・紫電","星刀"]}
 };
 for(const job in WNAMES)for(const type in WNAMES[job]){const l=WNAMES[job][type],off=5-l.length;l.forEach((n,i)=>addW(job,type,i+off,n))}
-/* 装備した武器がそのままキャラクターに表示される */
+/* 見た目専用（性能なし） */
+const SKINS=[["warrior","great","虹の大剣","rainbow",300],["warrior","axe","氷の大斧","#aef4ff",250],["warrior","spear","旗の槍","#ff5a8a",200],
+ ["mage","staff","花の杖","#ff9ac8",200],["mage","orb","漆黒の宝珠","#43306a",250],["mage","book","虹の書","rainbow",300],
+ ["priest","scepter","向日葵の杖","#ffd62e",200],["priest","bow","虹の弓","rainbow",300],["priest","mace","お菓子の槌","#ffb3d0",200],
+ ["thief","dagger","漆黒の双剣","#2c2440",250],["thief","katana","桜花の刀","#ffb0c8",250],["thief","claw","虹の爪","rainbow",300]];
+SKINS.forEach(([job,type,name,col,price],i)=>{const id="skin"+i;WEAPONS[id]={id,job,type,name,col,price,skin:true}});
 const startWeapon={warrior:"warrior_great_0",mage:"mage_staff_0",priest:"priest_scepter_0",thief:"thief_dagger_0"};
 const curW=job=>WEAPONS[S.eq[job||S.job]];
-const lookW=job=>curW(job);
+const lookW=job=>WEAPONS[S.look[job||S.job]]||curW(job);
 
 /* ========== キャラクター設定 ========== */
 const LOOK={
@@ -221,11 +226,11 @@ const LOOK={
  hair:["#e8452c","#7a4a25","#222230","#ffe08a","#8fd6ff","#a560e0","#ff8fc0","#eef0f6","#3aa860"],
  eye:["#7a4020","#2a6ad8","#1f8a50","#c82838","#8a40c8","#d09018"],
  cloth:["#d0483e","#3a68d0","#2f9a63","#7a4fd6","#e8e2c8","#303442","#f08ab0","#e89a28"],
- gender:["男性","女性"],style:["ショート","ロング","ポニーテール","ツインテール","つんつん","おだんご"],
+ style:["ショート","ロング","ポニーテール","ツインテール","つんつん","おだんご"],
  acc:["なし","マント","めがね","ねこ耳","冠","リボン"],
  body:["小柄","ふつう","長身"],outfit:["チュニック","よろい","ローブ","コート"]
 };
-const defaultChar=()=>({name:"アステル",gender:0,skin:0,hair:1,eye:0,cloth:0,style:4,acc:1,body:1,outfit:1});
+const defaultChar=()=>({name:"アステル",skin:0,hair:0,eye:0,cloth:0,style:0,acc:1,body:1,outfit:0});
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function migrate(){
  if(!S.char)S.char=defaultChar();
@@ -241,7 +246,7 @@ const W=128,H=112;
 const SOLID=new Set([1,2,3,7,8,11,12,15,21]);
 const TOWNS=[
  {id:"hajime",name:"はじまりの町",x:56,y:56,w:19,h:15,tier:1},
- {id:"oasis",name:"オアシスの町",x:99,y:66,w:19,h:15,tier:2},
+ {id:"oasis",name:"湖畔の町",x:99,y:66,w:19,h:15,tier:2},
  {id:"yuki",name:"雪あかりの村",x:48,y:14,w:19,h:15,tier:3}
 ];
 const ENTR=[{id:"cave",x:17,y:50},{id:"ruins",x:108,y:96},{id:"castle",x:101,y:15}];
@@ -249,9 +254,9 @@ let world=null;
 function noise(r){const g=[];for(let i=0;i<40*40;i++)g.push(r());return(x,y)=>{const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,v=(a,b)=>g[(((b%40)+40)%40)*40+((a%40)+40)%40];const s=t=>t*t*(3-2*t);const a=v(ix,iy)+(v(ix+1,iy)-v(ix,iy))*s(fx),b=v(ix,iy+1)+(v(ix+1,iy+1)-v(ix,iy+1))*s(fx);return a+(b-a)*s(fy)}}
 function zoneAt(x,y,n){
  const j=n?(n(x/7,y/7)-.5)*14:0;
- if(x+j>80&&y+j<36)return"snow";
+ if(x+j>80&&y+j<36)return"dark";
  if(y+j<36)return"snow";
- if(x+j>82&&y+j>50)return"forest";
+ if(x+j>82&&y+j>50)return"desert";
  if(x+j<42)return"forest";
  return"plain";
 }
@@ -264,9 +269,9 @@ function genWorld(){
   const a=n1(x/6,y/6),b=n2(x/4,y/4),q=r();let v=0;
   if(zn==="plain"){v=q<.04?10:0;if(b>.74)v=1;if(a>.8)v=3}
   else if(zn==="forest"){v=q<.03?10:0;if(b>.56||q>.95)v=1;if(a>.79)v=3}
-  else if(zn==="desert"){v=q<.08?10:0;if(b>.58)v=1;if(a>.78)v=3}
+  else if(zn==="desert"){v=5;if(q>.965)v=11;if(a>.77)v=2}
   else if(zn==="snow"){v=6;if(b>.64)v=12;if(a>.76)v=2}
-  else{v=q<.08?10:0;if(b>.58)v=1;if(a>.74)v=2}
+  else{v=13;if(b>.66)v=15;if(a>.74)v=2}
   const edge=Math.min(x,y,W-1-x,H-1-y);
   if(edge<2+(n2(x/3,y/3)*3|0))v=(y>H-8||x<8)?3:2;
   set(x,y,v);
@@ -301,11 +306,11 @@ function genWorld(){
   const{x,y,id,tier}=tw,add=(dx,dy,type,name,color,text)=>npcs.push({x:x+dx+.5,y:y+dy+.5,type,name,color,text,town:id,tier});
   add(3,5,"inn","宿屋","#e57fb0");add(15,5,"item","道具屋","#f0a030");add(3,13,"equip","武具屋","#8aa0b8");
   add(15,13,"elder",tier===1?"長老":tier===2?"町長":"村長","#a58be0");
-  const talk=[["西の森の奥には「みどりの洞窟」があるよ。","右上のミニマップを見れば迷わないよ。タップすると大きな地図になるんだ。","橋を渡って東へ行くと渓谷があるんだって。"],
-   ["南の遺跡には砂の王が眠っている…。","渓谷の魔物は手強い。装備を整えてから行きな。"],
-   ["北東の山岳地帯に星守りの古城があるのよ。","2つの星のかけらがないと、城の扉は開かないそうよ。"]][tier-1];
+  const talk=[["西の森の奥には「みどりの洞窟」があるよ。","右上のミニマップを見れば迷わないよ。タップすると大きな地図になるんだ。","橋を渡った先には湖と古い遺跡があるんだって。"],
+   ["南東の古代遺跡には、強力な守護者がいるらしい…。","遺跡の魔物は手強い。装備を整えてから行きな。"],
+   ["北東の高原に星守りの神殿があるのよ。","2つの星のかけらがないと、神殿の奥へ進めないそうよ。"]][tier-1];
   add(6,9,"talk","町の人","#6cc070",talk);add(12,6,"talk","旅人","#c0a060",talk.slice().reverse());
-  add(3,7,"talk","商人","#d0605a",["この町もずいぶん大きくなったろう？","武具屋では職業に合った武器を買えるよ。"]);add(16,8,"talk","学者","#5878c0",["スキルツリーはメニューから開けるぞ。ポイントの振り直しは無料じゃ。","違う元素を重ねると強力な反応が起きるのじゃ。"]);add(8,13,"talk","子ども","#f0c040",["噴水きれいでしょ！","風の柱でジャンプすると空を飛べるんだよ！"]);
+  add(3,7,"talk","商人","#d0605a",["この町もずいぶん大きくなったろう？","武具屋では見た目だけを変える武器も売っているよ。"]);add(16,8,"talk","学者","#5878c0",["スキルツリーはメニューから開けるぞ。ポイントの振り直しは無料じゃ。","違う元素を重ねると強力な反応が起きるのじゃ。"]);add(8,13,"talk","子ども","#f0c040",["噴水きれいでしょ！","風の柱でジャンプすると空を飛べるんだよ！"]);
  }
  /* 宝箱は歩いて行ける場所だけに置く */
  const seen=new Uint8Array(W*H),q=[63*W+65];seen[q[0]]=1;
@@ -358,8 +363,8 @@ function stats(){
  return o;
 }
 const critRate=job=>((job||S.job)==="thief"?.2:.07)+rank("crit")*.04+WT[curW(job).type].crit;
-const needExp=l=>Math.floor(7*Math.pow(l,1.55))+5;
-const MAXLV=100;
+const needExp=l=>Math.floor(12*Math.pow(l,1.75))+8;
+const MAXLV=30;
 function gainExp(e){
  const msgs=[];S.exp+=e;
  while(S.lv<MAXLV&&S.exp>=needExp(S.lv)){
@@ -492,15 +497,15 @@ const discMesh=col=>model("disc"+col,m=>{for(let i=0;i<24;i++){const a=i/24*6.28
 const orb=col=>model("orb"+col,m=>ball(m,0,0,0,1,1,1,col,7,5));
 /* ---- 主人公（作成内容を反映） ---- */
 function heroModel(c){
- return model("hero"+JSON.stringify([c.gender,c.skin,c.hair,c.eye,c.cloth,c.style,c.acc,c.outfit]),m=>{
-  const sk=LOOK.skin[c.skin],hair=LOOK.hair[c.hair],eye=LOOK.eye[c.eye],col=LOOK.cloth[c.cloth],dk=shade(col,.7),o=c.outfit,st=c.style,male=c.gender===0;
+ return model("hero"+JSON.stringify([c.skin,c.hair,c.eye,c.cloth,c.style,c.acc,c.outfit]),m=>{
+  const sk=LOOK.skin[c.skin],hair=LOOK.hair[c.hair],eye=LOOK.eye[c.eye],col=LOOK.cloth[c.cloth],dk=shade(col,.7),o=c.outfit,st=c.style;
   if(o===2)cone(m,0,.05,0,.36,.7,col,12);else cone(m,0,.24,0,o===3?.34:.28,.42,col,10);
-  box(m,0,.45,0,male?.38:.3,.3,.23,col);box(m,0,.44,0,.4,.06,.25,"#c9962e");
+  box(m,0,.45,0,.3,.28,.2,col);box(m,0,.44,0,.33,.06,.23,"#c9962e");
   if(o===0)box(m,0,.5,.105,.07,.2,.02,"#fff4d0");
   if(o===1){box(m,0,.5,.015,.34,.21,.22,"#c4ccd8");for(const d of[-1,1])ball(m,d*.22,.71,0,.11,.08,.12,"#dfe6f0",8,5);box(m,0,.54,.13,.08,.12,.02,col)}
   if(o===3){box(m,0,.2,-.09,.4,.5,.07,dk);for(const d of[-1,1])box(m,d*.12,.22,.17,.1,.5,.05,col);for(let i=0;i<3;i++)ball(m,.05,.5+i*.07,.115,.018,.018,.012,"#ffe27a",5,3)}
   for(const d of[-1,1]){box(m,d*.22,.42,0,.09,.28,.1,o===1?"#c4ccd8":col);ball(m,d*.22,.4,0,.06,.06,.06,sk,6,4)}
-  ball(m,0,.99,0,male?.29:.28,.29,.27,sk,14,9);
+  ball(m,0,.99,0,.28,.28,.26,sk,14,9);
   for(const d of[-1,1]){ball(m,d*.1,.96,.245,.055,.08,.025,"#ffffff",8,5);ball(m,d*.1,.95,.265,.038,.06,.016,eye,8,4);ball(m,d*.09,.975,.282,.012,.016,.006,"#ffffff",6,3)}
   box(m,0,.84,.248,.07,.015,.01,"#b0605a");
   ball(m,0,1.11,-.07,.32,.23,.29,hair,12,7);
@@ -643,7 +648,7 @@ function buildMonster(m,key,f){
   if(mum)for(let i=0;i<5;i++)limb(m,[[-.19,1.45+i*.07,.1,.018],[0,1.47+i*.065,.23,.018],[.19,1.5+i*.05,.1,.018]],"#a08c64",{n:5});
   glowEyes(m,.072,1.58+y,.19,.038,mum?"#ffd020":knight?"#ff2040":"#ff4818");
   if(!mum){const h=s>0?s*.12:0,sw=[.46,.86+h,.4];limb(m,[[sw[0],sw[1]-.14,sw[2],.025],[sw[0],sw[1]+.06,sw[2],.025]],"#4a2c18");box(m,sw[0],sw[1]+.05,sw[2],.28,.05,.07,"#8a6a28");box(m,sw[0],sw[1]+.09,sw[2],.09,.82,.03,knight?"#8878b8":"#a8b0b8");cone(m,sw[0],sw[1]+.9,sw[2],.05,.14,knight?"#8878b8":"#a8b0b8",4);if(!knight){orbS(m,-.5,.68,.2,.06,.26,.25,"#6a4420",{tex:.4});orbS(m,-.56,.68,.2,.04,.08,.08,"#9098a0")}}return}
- /* 悪魔（小悪魔と闇の王） */
+ /* 悪魔（小悪魔と魔王） */
  const boss=key==="boss3",skin=boss?"#4a2260":"#8c2438",mem=boss?"#38104c":"#541428",y=s*.03+(boss?0:.1);
  limb(m,[[0,.6+y,-.02,.13],[0,.85+y,0,.17],[0,1.07+y,.02,.27],[0,1.2+y,0,.2],[0,1.32+y,.04,.09]],skin,{n:14,tex:.3});
  for(const d of[-1,1]){const k=s*d*.08;orbS(m,d*.12,1.1+y,.19,.14,.11,.09,shade(skin,1.15));limb(m,[[d*.12,.65+y,0,.13],[d*.24,.42+y,.18,.085],[d*.2,.22+y,-.08,.055],[d*.22,.04+y,.06+k,.045]],skin,{tex:.3});for(let i=-1;i<=1;i++)spike(m,[d*.22,.05+y,.06+k],[d*.22+i*.09,.01+y,.24+k],.03,"#181018");
@@ -778,7 +783,7 @@ let curVP=null;
 function project(x,y,z){const m=curVP,w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<=0)return null;return[((m[0]*x+m[4]*y+m[8]*z+m[12])/w+1)/2*VW,(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)/2*VH]}
 function label(t,x,y,z,col){const p=project(x,y,z);if(!p)return;lx.font="bold 14px sans-serif";lx.textAlign="center";lx.lineWidth=3;lx.strokeStyle="#000a";lx.strokeText(t,p[0],p[1]);lx.fillStyle=col||"#fff";lx.fillText(t,p[0],p[1])}
 
-const SKY={plain:["#4f9fe8",[.80,.91,.98]],forest:["#4a98b8",[.72,.88,.84]],desert:["#4a98b8",[.72,.88,.84]],snow:["#7a9fd0",[.86,.90,.97]],dark:["#4a98b8",[.72,.88,.84]]};
+const SKY={plain:["#4f9fe8",[.80,.91,.98]],forest:["#4a98b8",[.72,.88,.84]],desert:["#7fb0e0",[.98,.87,.66]],snow:["#7a9fd0",[.86,.90,.97]],dark:["#150a28",[.36,.2,.46]]};
 let skyNow="";
 function render(time){
  lx.setTransform(DPR,0,0,DPR,0,0);lx.clearRect(0,0,VW,VH);
@@ -904,7 +909,7 @@ function confirmJob(k){
  [["次へ：キャラクター作成",()=>creator(Object.assign(defaultChar(),{cloth:{warrior:0,mage:3,priest:4,thief:2}[k]}),c=>{newState(k);S.main=k;S.char=c;startGame();save();story()})],["選びなおす",chooseJob]]);
 }
 function story(){
- say("プロローグ","空から落ちた「星」が砕け、星守りの騎士が目を覚ましました。<br>西の<b>みどりの洞窟</b>と南東の<b>古代樹の遺跡</b>で星のかけらを取り戻し、北東の<b>星守りの古城</b>へ向かいましょう。",
+ say("プロローグ","冒険者ギルドへようこそ！各地で見つかった「星のかけら」の調査を手伝ってください。<br>まずは西の<b>みどりの洞窟</b>、次に南東の<b>古代遺跡</b>を調査し、最後に北東の<b>星守りの神殿</b>の最深部を目指しましょう。",
  ()=>say("あそびかた","左側で移動、右側の空いた所をなぞると視点移動。<br><b>攻撃</b>（長押しで連続）・<b>スキル</b>・<b>必殺技</b>・<b>ジャンプ</b>・<b>回避</b><br>右の職業ボタンで<b>戦い方を切り替え</b>。<br>メニューの<b>スキルツリー</b>で技を解放してセットできます。違う元素を重ねると<b>元素反応</b>が起きます。<br>空中でジャンプを<b>押し続けると滑空</b>。光る<b>風の柱</b>で高く飛べます。<br>敵の<b style='color:#ff8a7a'>赤い円</b>は避けよう。",
  ()=>say("元素反応","炎＋氷＝融解（大ダメージ）<br>炎＋水＝蒸発（大ダメージ）<br>水＋氷＝凍結（動きを止める）<br>水＋雷＝感電（続けてダメージ）<br>炎＋雷＝過負荷（周りも爆発）<br>氷＋雷＝超電導（守りを下げる）<br><small>元素は、スキル・必殺技・3回目の攻撃でつきます。</small>")));
 }
@@ -953,17 +958,17 @@ function shopItem(msg){
 }
 const QUESTS=[null,["puni","bat","wolf"],["scorp","mummy","lizard"],["snowman","yeti","icebat"]];
 function elder(p){
- const main=!S.bosses.cave&&!S.bosses.ruins?"西の洞窟と南東の遺跡に、星のかけらがあるそうじゃ。まずは洞窟がよいぞ（目安Lv5）。":!S.bosses.cave?"残るかけらは西のみどりの洞窟じゃ。":!S.bosses.ruins?"残るかけらは南東の古代樹の遺跡じゃ（目安Lv11）。":!S.bosses.castle?"かけらが揃った！北東の星守りの古城へ向かうのじゃ（目安Lv16）。":"闇の王を倒してくれてありがとう！世界は平和になった！";
+ const main=!S.bosses.cave&&!S.bosses.ruins?"ギルドの調査依頼じゃ。まずは西の洞窟で星のかけらの反応を確かめてくれ（目安Lv5）。":!S.bosses.cave?"次は南東の古代遺跡を調査してくれ。":!S.bosses.ruins?"次は南東の古代遺跡の守護者を調査してくれ（目安Lv11）。":!S.bosses.castle?"かけらが揃った！北東の星守りの神殿へ向かい、最深部を調査するのじゃ（目安Lv16）。":"神殿の調査ご苦労だった！星の力の秘密が少しずつ明らかになってきたぞ！";
  const q=S.quest;
  if(q&&q.n>=q.need){
   S.gold+=q.gold;const m=gainExp(q.exp);S.quest=null;S.qdone++;S.items.hipotion=(S.items.hipotion||0)+1;save();
-  return say(p.name,`依頼達成じゃ！<br>${q.gold} G、経験値 ${q.exp}、上回復薬を受け取った。${m.length?"<br>"+m.join("<br>"):""}`);
+  return say(p.name,`依頼達成だ！<br>${q.gold} G、経験値 ${q.exp}、上回復薬を受け取った。${m.length?"<br>"+m.join("<br>"):""}`);
  }
  const btns=[];
  if(!q){const key=QUESTS[p.tier][S.qdone%3],need=4,gold=[0,80,220,420][p.tier],exp=[0,50,220,520][p.tier];
-  btns.push([`依頼を受ける：${MON[key][0]}を${need}体討伐`,()=>{S.quest={key,need,n:0,gold,exp};save();say(p.name,"頼んだぞ！達成したら町の長に報告するのじゃ。")},`報酬 ${gold} G・経験値 ${exp}`])}
+  btns.push([`依頼を受ける：${MON[key][0]}を${need}体討伐`,()=>{S.quest={key,need,n:0,gold,exp};save();say(p.name,"依頼を受け付けた！達成したらギルドに報告してくれ。")},`報酬 ${gold} G・経験値 ${exp}`])}
  btns.push(["話を終える",closePanel]);
- panel(`<h2>${p.name}</h2><p>${main}</p>${q?`<p>依頼中：${MON[q.key][0]} ${q.n}/${q.need}</p>`:""}`,btns);
+ panel(`<h2>${p.name}・冒険者ギルド</h2><p>${main}</p>${q?`<p>依頼中：${MON[q.key][0]} ${q.n}/${q.need}</p>`:""}`,btns);
 }
 
 /* ========== キャラ作成 ========== */
@@ -972,7 +977,7 @@ function creator(c,done){draft=Object.assign({},c);draftDone=done;creatorDraw()}
 function creatorDraw(){
  const p=$("panel"),keep=p.scrollTop,was=mode==="create";
  const sw=(k,t)=>`<div class="row"><b>${t}</b><div class="chips">${LOOK[k].map((v,i)=>`<button class="chip ${draft[k]===i?"on":""}" data-k="${k}" data-i="${i}" ${v[0]==="#"?`style="background:${v};width:44px"`:""}>${v[0]==="#"?"":v}</button>`).join("")}</div></div>`;
- panel(`<h2>キャラクター作成</h2><p><small>男性・女性を選択できます。装備した武器がそのまま見た目に反映されます。</small></p><div class="row"><b>名前</b><input id="cname" maxlength="8" value="${esc(draft.name)}"></div>${sw("gender","性別")}${sw("body","体格")}${sw("skin","肌の色")}${sw("style","髪型")}${sw("hair","髪の色")}${sw("eye","目の色")}${sw("outfit","服の形")}${sw("cloth","服の色")}${sw("acc","アクセサリー")}`,
+ panel(`<h2>キャラクター作成</h2><div class="row"><b>名前</b><input id="cname" maxlength="8" value="${esc(draft.name)}"></div>${sw("body","体格")}${sw("skin","肌の色")}${sw("style","髪型")}${sw("hair","髪の色")}${sw("eye","目の色")}${sw("outfit","服の形")}${sw("cloth","服の色")}${sw("acc","アクセサリー")}`,
   [["✔ これで決定",()=>{draft.name=draft.name.trim()||"アステル";const d=draft;draft=null;$("overlay").classList.remove("side");draftDone(d)}],["🎲 おまかせ",()=>{for(const k in LOOK)draft[k]=rnd(0,LOOK[k].length-1);creatorDraw()}],["やめる",()=>{draft=null;$("overlay").classList.remove("side");if(S&&map)menu();else{$("overlay").classList.add("hidden");mode="title";$("title").classList.remove("hidden")}}]]);
  mode="create";$("overlay").classList.add("side");$("title").classList.add("hidden");if(was)p.scrollTop=keep;
  $("cname").oninput=e=>draft.name=e.target.value;
@@ -986,10 +991,16 @@ const wStat=w=>{const t=WT[w.type];return`${t.n}（${t.note}）　武器の強�
 function equipMenu(tab){
  tab=tab||S.job;
  const list=Object.values(WEAPONS).filter(w=>w.job===tab&&!w.skin&&S.owned[w.id]).map(w=>[`${S.eq[tab]===w.id?"✅ ":""}${w.name}`,()=>{S.eq[tab]=w.id;clampHp();save();equipMenu(tab)},wStat(w)]);
- tabbed(tab,"装備（実際に使う武器）",`<p><small>装備した武器がキャラクターの手に表示されます。</small></p>`,list.concat([["🛡 防具を変える",()=>armorMenu(tab)],["もどる",menu]]),equipMenu);
+ tabbed(tab,"装備（実際に使う武器）",`<p><small>性能はここで選んだ武器で決まります。見た目は「見た目」で別に変えられます。</small></p>`,list.concat([["🛡 防具を変える",()=>armorMenu(tab)],["👗 武器の見た目へ",()=>lookMenu(tab)],["もどる",menu]]),equipMenu);
 }
 function armorMenu(tab){
  panel(`<h2>防具（4スタイル共通）</h2>`,ARMORS.map((a,i)=>[a,i]).filter(([a,i])=>S.armors[i]).map(([a,i])=>[`${S.armor===i?"✅ ":""}${a.name}`,()=>{S.armor=i;clampHp();save();armorMenu(tab)},`守備 +${a.def}`]).concat([["もどる",()=>equipMenu(tab)]]));
+}
+function lookMenu(tab){
+ tab=tab||S.job;
+ const list=[[`${S.look[tab]?"":"✅ "}装備中の武器と同じ`,()=>{delete S.look[tab];save();lookMenu(tab)},curW(tab).name]].concat(
+  Object.values(WEAPONS).filter(w=>w.job===tab&&S.owned[w.id]).map(w=>[`${S.look[tab]===w.id?"✅ ":""}${w.name}`,()=>{S.look[tab]=w.id;save();lookMenu(tab)},`${WT[w.type].n}${w.skin?"・見た目専用":""}`]));
+ tabbed(tab,"見た目",`<p><small>武器の見た目は性能に影響しません。見た目専用の武器は町の武具屋で買えます。</small></p>`,[["🧑 キャラクターを作り直す",()=>creator(S.char,d=>{S.char=d;save();updateHud();lookMenu(tab)})]].concat(list,[["もどる",menu]]),lookMenu);
 }
 function clampHp(){const s=stats();S.hp=Math.min(S.hp,s.hp);S.mp=Math.min(S.mp,s.mp);updateHud()}
 function treeMenu(tab){
@@ -1015,8 +1026,8 @@ function slotMenu(tab,k){
 }
 function shopEquip(tier,tab,msg){
  tab=tab||S.job;const range=[[1,2],[2,3],[3,4]][tier-1];
- const buy=(w)=>{S.gold-=w.price;S.owned[w.id]=true;S.eq[w.job]=w.id;clampHp();save();shopEquip(tier,tab,w.name+"を装備した！")};
- const list=Object.values(WEAPONS).filter(w=>w.job===tab&&range.includes(w.tier)).map(w=>[`⚔ ${w.name}　${w.price} G`,()=>buy(w),S.owned[w.id]?"購入済み":wStat(w),S.owned[w.id]||S.gold<w.price]);
+ const buy=(w)=>{S.gold-=w.price;S.owned[w.id]=true;if(!w.skin)S.eq[w.job]=w.id;else S.look[w.job]=w.id;clampHp();save();shopEquip(tier,tab,w.name+(w.skin?"の見た目に変えた！":"を装備した！"))};
+ const list=Object.values(WEAPONS).filter(w=>w.job===tab&&(w.skin||range.includes(w.tier))).map(w=>[`${w.skin?"🎀":"⚔"} ${w.name}　${w.price} G`,()=>buy(w),S.owned[w.id]?"購入済み":w.skin?`見た目専用（${WT[w.type].n}）`:wStat(w),S.owned[w.id]||S.gold<w.price]);
  for(const t of range){const a=ARMORS[t];list.push([`🛡 ${a.name}　${a.price} G`,()=>{S.gold-=a.price;S.armors[t]=true;S.armor=Math.max(S.armor,t);clampHp();save();shopEquip(tier,tab,a.name+"を手に入れた！")},S.armors[t]?"購入済み":`守備 +${a.def}（共通）`,!!S.armors[t]||S.gold<a.price])}
  tabbed(tab,`武具屋　<small>所持金 ${S.gold} G</small>`,`<p>${msg||`今の武器：${curW(tab).name}`}</p>`,list.concat([["店を出る",closePanel]]),t=>shopEquip(tier,t),true);
 }
@@ -1024,11 +1035,11 @@ function shopEquip(tier,tab,msg){
 /* ========== メニュー ========== */
 function menu(){
  if(mode!=="play"&&mode!=="panel"&&mode!=="create")return;
- panel(`<h2>メニュー　<small>${esc(S.char.name)}　Lv ${S.lv}　${S.gold} G</small></h2>`,[["📊 ステータス",status],[`🌳 スキルツリー${sp()>0?`（${sp()}pt）`:""}`,()=>treeMenu()],["⚔️ 装備",()=>equipMenu()],["🧑 キャラクター作成",()=>creator(S.char,d=>{S.char=d;save();updateHud();menu()})],["🎒 持ち物",()=>bag()],["🗺 地図",bigMap],["📜 目的",goals],["💾 セーブ",()=>say("セーブ",save()?"セーブしました。":"このブラウザでは保存できませんでした。プライベートブラウズを解除してください。",menu)],["🏠 タイトルへ",()=>{save();toTitle()}],["閉じる",closePanel]],true);
+ panel(`<h2>メニュー　<small>${esc(S.char.name)}　Lv ${S.lv}　${S.gold} G</small></h2>`,[["📊 ステータス",status],[`🌳 スキルツリー${sp()>0?`（${sp()}pt）`:""}`,()=>treeMenu()],["⚔️ 装備",()=>equipMenu()],["👗 見た目",()=>lookMenu()],["🎒 持ち物",()=>bag()],["🗺 地図",bigMap],["📜 目的",goals],["💾 セーブ",()=>say("セーブ",save()?"セーブしました。":"このブラウザでは保存できませんでした。プライベートブラウズを解除してください。",menu)],["🏠 タイトルへ",()=>{save();toTitle()}],["閉じる",closePanel]],true);
 }
 function status(){
  const j=JOBS[S.job],h=HEROES[S.job],s=stats(),sl=S.slots[S.job];
- panel(`<h2>${esc(S.char.name)}　Lv ${S.lv}</h2><p>戦い方：${j.icon} ${j.name}（${EL[h.el].n}）<br>HP ${S.hp}/${s.hp}　MP ${Math.floor(S.mp)}/${s.mp}<br>攻撃 ${s.atk}　守備 ${s.def}　魔力 ${s.mag}　会心 ${Math.round(critRate()*100)}%<br>次のレベルまで ${S.lv>=MAXLV?"-":needExp(S.lv)-S.exp}<br>武器：${curW().name}<br>防具：${ARMORS[S.armor].name}<br>スキル：${sl.slice(0,2).map(k=>k?SK[k].name:"空き").join("／")}<br>必殺技：${SK[sl[2]].name}</p><p><small>レベル・能力アップ・防具は全スタイル共通です。</small></p>`,[["もどる",menu]]);
+ panel(`<h2>${esc(S.char.name)}　Lv ${S.lv}</h2><p>戦い方：${j.icon} ${j.name}（${EL[h.el].n}）<br>HP ${S.hp}/${s.hp}　MP ${Math.floor(S.mp)}/${s.mp}<br>攻撃 ${s.atk}　守備 ${s.def}　魔力 ${s.mag}　会心 ${Math.round(critRate()*100)}%<br>次のレベルまで ${S.lv>=MAXLV?"-":needExp(S.lv)-S.exp}<br>武器：${curW().name}（見た目：${lookW().name}）<br>防具：${ARMORS[S.armor].name}<br>スキル：${sl.slice(0,2).map(k=>k?SK[k].name:"空き").join("／")}<br>必殺技：${SK[sl[2]].name}</p><p><small>レベル・能力アップ・防具は全スタイル共通です。</small></p>`,[["もどる",menu]]);
 }
 function useItem(k){
  const i=ITEMS[k],s=stats();S.items[k]--;
@@ -1043,7 +1054,7 @@ function warp(){
 }
 function goals(){
  const m=(f,t)=>`${f?"✅":"⬜"} ${t}`;
- panel(`<h2>冒険の目的</h2><p>${m(S.bosses.cave,"みどりの洞窟（西）で星のかけらを取る　目安Lv5")}<br>${m(S.bosses.ruins,"古代樹の遺跡（南東）で星のかけらを取る　目安Lv11")}<br>${m(S.bosses.castle,"星守りの古城（北東）で闇の王を倒す　目安Lv16")}</p><p>${S.quest?`依頼：${MON[S.quest.key][0]} ${S.quest.n}/${S.quest.need}${S.quest.n>=S.quest.need?"（町の長に報告しよう）":""}`:"受けている依頼はありません。"}</p>`,[["もどる",menu]]);
+ panel(`<h2>冒険の目的</h2><p>${m(S.bosses.cave,"みどりの洞窟（西）で星のかけらを取る　目安Lv5")}<br>${m(S.bosses.ruins,"古代遺跡（南東）で星のかけらを取る　目安Lv11")}<br>${m(S.bosses.castle,"星守りの神殿（北東）を最深部まで調査する　目安Lv16")}</p><p>${S.quest?`依頼：${MON[S.quest.key][0]} ${S.quest.n}/${S.quest.need}${S.quest.n>=S.quest.need?"（町の長に報告しよう）":""}`:"受けている依頼はありません。"}</p>`,[["もどる",menu]]);
 }
 
 /* ========== アクション戦闘 ========== */
@@ -1101,11 +1112,11 @@ function kill(m){
  if(!m.boss&&Math.random()<.15){const k=S.lv>8?"hipotion":"potion";S.items[k]=(S.items[k]||0)+1;notify(ITEMS[k].name+"を拾った")}
  if(m.boss){const id=m.zone;S.bosses[id]=true;zonesFx=[];
   if(id==="castle"){save();resetStick();ending()}
-  else{S.items.elixir=(S.items.elixir||0)+1;save();resetStick();say("勝利！",`<b>星のかけら</b>と星のしずくを手に入れた！${castleOpen()?"<br>2つのかけらが輝き、星守りの古城の扉が開いた！":""}`)}}
+  else{S.items.elixir=(S.items.elixir||0)+1;save();resetStick();say("勝利！",`<b>星のかけら</b>と星のしずくを手に入れた！${castleOpen()?"<br>2つのかけらが輝き、星守りの神殿の扉が開いた！":""}`)}}
  updateHud();
 }
 function ending(){
- panel(`<h2>🌟 エンディング 🌟</h2><p>星守りの騎士との試練を乗り越え、星の光が空へと戻っていきました。</p><p>仲間たちの旅は、いつまでも語り継がれることでしょう。</p><p>クリアレベル：${S.lv}<br><br><b>THE END</b>　―　遊んでくれてありがとう！</p>`,[["冒険を続ける",closePanel],["タイトルへ",toTitle]]);
+ panel(`<h2>🌟 エンディング 🌟</h2><p>神殿の最深部に眠る力が目覚め、星の光が世界へ戻っていきました。</p><p>仲間たちの旅は、いつまでも語り継がれることでしょう。</p><p>クリアレベル：${S.lv}<br><br><b>THE END</b>　―　遊んでくれてありがとう！</p>`,[["冒険を続ける",closePanel],["タイトルへ",toTitle]]);
 }
 /* 一番近い敵の方を向く */
 function aim(range){
@@ -1254,7 +1265,7 @@ function update(dt){
   if(map.type==="world"){
    const e=ENTR.find(e=>e.x===tx&&e.y===ty);
    if(e){stepLock=here;const d=DUNGEONS[e.id];
-    if(e.id==="castle"&&!castleOpen())return say("星守りの古城","扉は固く閉ざされている。<br>2つの<b>星のかけら</b>が必要なようだ。");
+    if(e.id==="castle"&&!castleOpen())return say("星守りの神殿","扉は固く閉ざされている。<br>2つの<b>星のかけら</b>が必要なようだ。");
     return panel(`<h2>${d.name}</h2><p>推奨レベル：${d.lv[0]}〜${d.blv}${S.bosses[e.id]?"<br>（ボス討伐済み）":""}</p>`,[["中に入る",()=>{closePanel();const u=genDungeon(e.id,1).up;enterMap(e.id,1,u.x+.5,u.y+.5);save()}],["やめておく",closePanel]]);
    }
   }else{
@@ -1274,7 +1285,7 @@ function update(dt){
  let name;const t=townAt(S.x,S.y);
  if(t){name="🏠 "+t.name;if(!S.visited[t.id]||S.town!==t.id){S.visited[t.id]=true;S.town=t.id;save()}}
  else if(map.type==="dungeon")name=`${DUNGEONS[map.id].name} ${map.floor}階`;
- else name={plain:"はじまり平原",forest:"ささやきの森",desert:"緑の渓谷",snow:"白銀の雪原",dark:"山岳地帯"}[map.z[ty*W+tx]];
+ else name={plain:"はじまり平原",forest:"ささやきの森",desert:"湖畔の草原",snow:"白銀の雪原",dark:"闇の大地"}[map.z[ty*W+tx]];
  if(name!==areaName){areaName=name;$("area").textContent=name;$("area").style.opacity=1;areaTimer=2.5}
  if(areaTimer>0){areaTimer-=dt;if(areaTimer<=0)$("area").style.opacity=0}
  saveTimer+=dt;if(saveTimer>10){saveTimer=0;save()}
