@@ -144,6 +144,7 @@ const MON={
  skull:["骨剣士","skull","#e6e2d0",1,1.15,1.1,1], ghost:["さまよう霊","ghost","#9fb8ff",.9,1.05,1,1.1], golem:["岩ゴーレム","golem","#98836c",1.5,1.1,1.4,.5],
  dknight:["黒騎士","skull","#6b5b8f",1.3,1.15,1.2,1], imp:["小悪魔","imp","#d24a77",.9,1.1,.9,1.3],
  goldslime:["きんいろスライム","blob","#ffd23a",1,.5,1,1],
+ rival:["好敵手","human","#c0c0c0",1.5,1.1,1,1.3],
  boss1:["洞窟の主 ガルド","golem","#4f9a5a",4.2,1.05,1,.8], boss2:["砂の王 ザハーク","bug","#e2a020",5,1.1,1.1,1], boss3:["古城の主 ヴァルグ","demon","#7b2cbf",7,1.12,1.1,1.1]
 };
 const ZONES={
@@ -156,7 +157,9 @@ const ZONES={
 const DUNGEONS={
  cave:{name:"みどりの洞窟",floors:2,lv:[5,8],m:["bat","puni","shroom","skull"],boss:"boss1",blv:10,seed:11,floor:"#4a5878",wall:"#1c2644",cr:"#6fe0ff"},
  ruins:{name:"砂の遺跡",floors:3,lv:[16,22],m:["mummy","scorp","skull","ghost"],boss:"boss2",blv:25,seed:23,floor:"#5c6a8c",wall:"#243060",cr:"#58c8ff"},
- castle:{name:"丘の古城",floors:3,lv:[40,48],m:["dknight","imp","ghost","golem"],boss:"boss3",blv:52,seed:37,floor:"#4a4270",wall:"#241a48",cr:"#c488ff"}
+ castle:{name:"丘の古城",floors:3,lv:[40,48],m:["dknight","imp","ghost","golem"],boss:"boss3",blv:52,seed:37,floor:"#4a4270",wall:"#241a48",cr:"#c488ff"},
+ deep:{name:"星の地下遺跡",floors:999,lv:[5,8],m:["bat","puni"],boss:"boss1",blv:10,seed:77,floor:"#40507a",wall:"#18204a",cr:"#7fe8ff"},
+ arena:{name:"星の闘技場",floors:1,lv:[1,1],m:["puni"],boss:"puni",blv:1,seed:5,floor:"#b49a78",wall:"#6a3a30",cr:"#ff9a50"}
 };
 
 /* ========== スキルツリー ========== */
@@ -270,6 +273,7 @@ const LOOK={
 const defaultChar=()=>({name:"アステル",sex:0,face:0,brow:0,beard:0,skin:0,hair:0,eye:0,cloth:0,style:0,acc:1,body:1,outfit:0});
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function migrate(){
+ if(S.quest){S.quests=[S.quest];S.quest=null}if(!S.quests)S.quests=[];if(!S.deepBoss)S.deepBoss={};if(S.map==="arena"){S.map="world";S.floor=0;const r=S.ret||{x:67.5,y:60.5};S.x=r.x;S.y=r.y}
  if(!S.tp)S.tp={};if(!S.titles){S.titles={new:true};S.title="new"}
  if(!S.char)S.char=defaultChar();
  if(!S.tree)S.tree={};
@@ -358,6 +362,7 @@ function genWorld(){
    ["南の遺跡には砂の王が眠っている…。","砂漠の魔物は手強い。装備を整えてから行きな。"],
    ["東の丘には古いお城が残っているのよ。","城の主はとても手強いから、しっかり鍛えてから行ってね。"]][tier-1];
   add(6,9,"talk","町の人","#6cc070",talk);add(12,6,"talk","旅人","#c0a060",talk.slice().reverse());
+  if(id==="hajime"){add(10,2,"dungeon","ダンジョン入口","#6fd0ff");add(8,12,"arena","闘技場受付","#e05a40")}
   add(3,7,"talk","商人","#d0605a",["この町もずいぶん大きくなったろう？","南西の花畑で、きんいろのスライムを見た人がいるよ。"]);add(16,8,"talk","学者","#5878c0",["スキルツリーはメニューから開けるぞ。ポイントの振り直しは無料じゃ。","違う元素を重ねると強力な反応が起きるのじゃ。"]);add(8,13,"talk","子ども","#f0c040",["噴水きれいでしょ！","風の柱でジャンプすると空を飛べるんだよ！"]);
  }
  /* 宝箱は歩いて行ける場所だけに置く */
@@ -376,7 +381,22 @@ function genWorld(){
  for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const k=(Math.floor(spot.y)+j)*W+Math.floor(spot.x)+i;if(Math.hypot(i,j)<3.6&&t[k]!==4&&t[k]!==9&&t[k]!==16&&t[k]!==7){t[k]=10}}
  return{type:"world",w:W,h:H,t,z,npcs,chests,seen,wind,spot};
 }
+const isBossFloor=n=>n===1||n%25===0;
+function deepInfo(n){const tier=Math.min(3,Math.floor(n/25));return{m:[["bat","puni","shroom","skull"],["mummy","scorp","skull","ghost"],["dknight","imp","ghost","golem"],["dknight","golem","imp","ghost"]][tier],lv:[Math.round(3+n*1.15),Math.round(6+n*1.15)],boss:["boss1","boss2","boss3","boss3","boss3"][Math.min(4,Math.round(n/25))],blv:Math.round(8+n*1.2)}}
+function deepHub(){
+ const w=32,h=24,t=new Uint8Array(w*h).fill(21);for(let y=3;y<=20;y++)for(let x=3;x<=28;x++)t[y*w+x]=20;
+ const tier=Math.min(3,1+Math.floor((S.deepMax||0)/25)),n=(x,y,type,name,color,text)=>({x,y,type,name,color,text:text||[name],town:"deep",tier});
+ return{type:"dungeon",id:"deep",floor:0,w,h,t,rooms:[{x:3,y:3,w:26,h:18,cx:16,cy:12}],up:{x:16,y:20},down:null,bossPos:null,chests:[],
+  npcs:[n(8.5,12.5,"inn","宿屋","#e57fb0"),n(23.5,12.5,"equip","武具屋","#8aa0b8"),n(16.5,15.5,"savept","セーブ水晶","#6fe0ff"),n(16.5,11.5,"monument","冒険者の碑","#999"),n(16.5,6.5,"gate","ダンジョンの入口","#6fd0ff"),
+   n(11.5,17.5,"talk","冒険者","#6cc070",["この町は地下遺跡の中にあるんだ。","ボスのいる階は、仲間と挑むのが基本さ。","碑には、ボスを倒した人の名前が刻まれるよ。"]),
+   n(21.5,16.5,"talk","冒険者","#c0a060",["25階ごとにボスがいると聞いた。","深く潜るほど魔物は強くなる。回復薬は多めにな。"])]};
+}
+function arenaMap(){
+ const w=26,h=26,t=new Uint8Array(w*h).fill(21);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(Math.hypot(x-12.5,y-12.5)<10.2)t[y*w+x]=20;
+ return{type:"dungeon",id:"arena",floor:1,w,h,t,rooms:[{x:3,y:3,w:20,h:20,cx:12,cy:12}],up:{x:12,y:21},down:null,bossPos:null,npcs:[],chests:[]};
+}
 function genDungeon(id,floor){
+ if(id==="deep"&&floor===0)return deepHub();if(id==="arena")return arenaMap();
  const d=DUNGEONS[id],r=seeded(d.seed*100+floor),w=46,h=40,t=new Uint8Array(w*h).fill(21),rooms=[];
  const ri=(a,b)=>a+Math.floor(r()*(b-a+1));
  for(let tries=0;tries<400&&rooms.length<9;tries++){
@@ -393,7 +413,7 @@ function genDungeon(id,floor){
  const up={x:first.cx,y:first.cy},end={x:last.cx,y:last.cy},isLast=floor===d.floors;
  const chests=[];
  for(let i=1;i<rooms.length-1;i+=2){const m=rooms[i];chests.push({id:id+floor+"_"+i,x:m.x+1,y:m.y+1,zone:id})}
- return{type:"dungeon",id,floor,w,h,t,rooms,up,down:isLast?null:end,bossPos:isLast?end:null,npcs:[],chests};
+ return{type:"dungeon",id,floor,w,h,t,rooms,up,down:isLast?null:end,bossPos:(isLast||(id==="deep"&&isBossFloor(floor)))?end:null,npcs:[],chests};
 }
 
 /* ========== 状態 ========== */
@@ -429,19 +449,20 @@ function save(){if(!S)return false;try{localStorage.setItem(SAVE_KEY,JSON.string
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));return s&&JOBS[s.job]?s:null}catch(e){return null}}
 
 function enterMap(id,floor,x,y){
- S.map=id;S.floor=floor||0;
+ S.map=id;S.floor=floor||0;if(id==="deep"&&floor>0)S.deepMax=Math.max(S.deepMax||0,floor);
  if(id==="world"){if(!world)world=genWorld();map=world}else map=genDungeon(id,floor);
  S.x=x;S.y=y;monsters=[];grace=1.5;{const e=P?P.energy:0;resetAction();P.energy=e}
  stepLock=Math.floor(x)+","+Math.floor(y);
  if(map.type==="dungeon"){
   for(let i=1;i<map.rooms.length;i++){const m=map.rooms[i];if(map.bossPos&&i===map.rooms.length-1)continue;
    addMonster(m.x+m.w-1.5,m.y+m.h-1.5,id)}
-  if(map.bossPos&&!S.bosses[id])monsters.push({x:map.bossPos.x+.5,y:map.bossPos.y+.5,key:DUNGEONS[id].boss,lv:DUNGEONS[id].blv,boss:true,zone:id,vx:0,vy:0,t:0});
+  if(map.bossPos&&id==="deep"){if(!S.deepBoss[floor]){const bi=deepInfo(floor);monsters.push({x:map.bossPos.x+.5,y:map.bossPos.y+.5,key:bi.boss,lv:bi.blv,boss:true,party:true,zone:"deep",vx:0,vy:0,t:0})}}
+  else if(map.bossPos&&!S.bosses[id])monsters.push({x:map.bossPos.x+.5,y:map.bossPos.y+.5,key:DUNGEONS[id].boss,lv:DUNGEONS[id].blv,boss:true,zone:id,vx:0,vy:0,t:0});
  }else for(let i=0;i<30;i++)trySpawn(false);
  goldT=0;areaName="";drawMiniBase();flash();
 }
 function addMonster(x,y,zone){
- const Z=DUNGEONS[zone]||ZONES[zone];
+ let Z=DUNGEONS[zone]||ZONES[zone];if(zone==="deep"){const bi=deepInfo(map.floor);Z={m:bi.m,lv:bi.lv}}
  monsters.push({x,y,zone,key:pick(Z.m),lv:rnd(Z.lv[0],Z.lv[1])+(map&&map.type==="dungeon"?Math.min(map.floor-1,1):0),vx:0,vy:0,t:0});
 }
 const townAt=(x,y)=>map.type==="world"?TOWNS.find(a=>x>=a.x-2&&x<a.x+a.w+2&&y>=a.y-2&&y<a.y+a.h+2):null;
@@ -677,7 +698,16 @@ const discMesh=col=>model("disc"+col,m=>{for(let i=0;i<24;i++){const a=i/24*6.28
 const orb=col=>model("orb"+col,m=>ball(m,0,0,0,1,1,1,col,7,5));
 /* ---- 主人公（作成内容を反映） ---- */
 /* ========== 敵の大きさと攻撃 ========== */
-const SIZE={puni:.54,bat:.72,shroom:.72,wolf:1.0,treant:1.15,bee:.62,scorp:.95,mummy:.9,lizard:.9,snowman:.95,yeti:1.15,icebat:.72,skull:.85,ghost:.95,golem:1.15,dknight:.95,imp:.72,goldslime:.46,boss1:2.1,boss2:2.1,boss3:2.0};
+const prop=type=>model("prop"+type,m=>{
+ if(type==="monument"){box(m,0,0,0,1.8,.3,.9,"#6a6f80");box(m,0,.3,0,1.3,2.6,.45,"#8a90a4","#aab0c4");cone(m,0,2.9,0,.35,.9,"#7fe8ff",5);for(const d of[-1,1])cone(m,d*.8,.3,.2,.2,.7,"#58c8ff",5)}
+ else if(type==="gate"){for(const d of[-1,1])box(m,d*1.3,0,0,.5,3,.6,"#6a6f80","#8a90a4");box(m,0,2.9,0,3.1,.55,.7,"#7a8094");cone(m,0,3.45,0,.4,.8,"#7fe8ff",5);box(m,0,.1,0,2.1,2.7,.08,"#4aa8ff")}
+ else{box(m,0,0,0,.9,.5,.9,"#6a6f80");cone(m,0,.5,0,.4,1.4,"#7fe8ff",5)}});
+const RIVAL=Object.assign(defaultChar(),{sex:0,face:2,brow:1,beard:1,skin:2,hair:2,eye:3,cloth:3,style:4,acc:0,outfit:1,body:2});
+function drawRival(m,time){const k=m.atk,a=k?k.ang:Math.atan2(S.x-m.x,S.y-m.y),moving=Math.hypot(m.vx,m.vy)>.2;
+ let atk=null;if(k){const u=k.wind>0?(1-k.wind/k.total)*.3:.3+Math.min(1,k.strike/.34)*.4;atk={type:"great",combo:k.a.shape==="cone"?1:k.a.shape==="circle"?2:0,u}}
+ const t=Math.min(4,1+Math.floor(m.lv/25)),gear={head:t,body:t,legs:t},w=Object.values(WEAPONS).find(x=>x.type==="great"&&x.tier===t)||Object.values(WEAPONS).find(x=>x.type==="great");
+ drawRig(RIVAL,gear,heroPose({t:time/1000,walk:moving?time/1000:0,armed:true,atk}),heroBase(m.x,0,m.y,a,BODY[RIVAL.body]),{w,armed:true,t:time/1000},m.hit>0?.6:0)}
+const SIZE={puni:.54,bat:.72,shroom:.72,wolf:1.0,treant:1.15,bee:.62,scorp:.95,mummy:.9,lizard:.9,snowman:.95,yeti:1.15,icebat:.72,skull:.85,ghost:.95,golem:1.15,dknight:.95,imp:.72,goldslime:.46,rival:1,boss1:2.1,boss2:2.1,boss3:2.0};
 const monsterScale=k=>SIZE[k]||1;
 /* line=直線 circle=円 cone=扇 / move: dash=突進 leap=跳びかかる */
 const ATK={
@@ -688,7 +718,7 @@ const ATK={
  leap:{shape:"circle",r:1.5,wind:.95,move:"leap",at:"target",pow:1.15},
  shot:{shape:"line",len:7,w:.8,wind:.95,move:"shot",pow:.95}
 };
-const MOVES={blob:["charge","leap"],bat:["charge"],shroom:["slam","charge"],beast:["charge","bite","leap"],tree:["slam","sweep"],bug:["bite","charge"],ghost:["shot","bite"],golem:["slam","sweep"],skull:["sweep","bite"],imp:["shot","charge"],demon:["sweep","shot","leap","slam"]};
+const MOVES={human:["sweep","charge","leap","slam"],blob:["charge","leap"],bat:["charge"],shroom:["slam","charge"],beast:["charge","bite","leap"],tree:["slam","sweep"],bug:["bite","charge"],ghost:["shot","bite"],golem:["slam","sweep"],skull:["sweep","bite"],imp:["shot","charge"],demon:["sweep","shot","leap","slam"]};
 function movesOf(key){if(key==="snowman")return["shot","slam"];if(key==="mummy")return["bite","shot"];if(key==="yeti")return["leap","slam"];if(key==="boss1")return["slam","sweep","leap"];if(key==="boss2")return["charge","sweep","slam"];if(key==="goldslime")return[];return MOVES[MON[key][1]]}
 function startAttack(m,d){
  const l=movesOf(m.key);if(!l.length)return false;
@@ -1046,12 +1076,12 @@ function render(time){
  else{draw(stairs(false),map.up.x+.5,0,map.up.y+.5);
   if(map.down){draw(stairs(true),map.down.x+.5,0,map.down.y+.5)}}
  for(const c of map.chests)if(near(c.x,c.y))draw(chestMesh(!!S.opened[c.id]),c.x+.5,0,c.y+.5);
- for(const n of map.npcs)if(near(n.x,n.y,20)){const d=Math.hypot(S.x-n.x,S.y-n.y),a=d<3?Math.atan2(S.x-n.x,S.y-n.y):0,c=npcLook(n);
+ for(const n of map.npcs)if(near(n.x,n.y,20)){if(n.type==="monument"||n.type==="gate"||n.type==="savept"){draw(prop(n.type),n.x,0,n.y,0,1);continue}const d=Math.hypot(S.x-n.x,S.y-n.y),a=d<3?Math.atan2(S.x-n.x,S.y-n.y):0,c=npcLook(n);
   draw(shadow(),n.x,.012,n.y,0,.8);drawRig(c,NOGEAR,heroPose({t:time/1000+n.x}),heroBase(n.x,0,n.y,a,BODY[c.body]))}
  for(const m of monsters)if(near(m.x,m.y)&&!m.dead){const sc=monsterScale(m.key),k=m.atk;
-  const frame=m.stunT>0?0:Math.floor(time/(k?70:Math.hypot(m.vx,m.vy)>.2?110:200)+m.x*3)&3,me=monster(m.key,frame);
+  const frame=m.rival||m.stunT>0?0:Math.floor(time/(k?70:Math.hypot(m.vx,m.vy)>.2?110:200)+m.x*3)&3,me=m.rival?null:monster(m.key,frame);
   if(k&&k.wind>0)drawTelegraph(k);
-  draw(shadow(),m.x,.014,m.y,0,sc*1.3);const r=monsterMatrix(m,time);drawM(me,r.M,m.hit>0?.6:0);
+  draw(shadow(),m.x,.014,m.y,0,sc*1.3);const r=monsterMatrix(m,time);if(m.rival)drawRival(m,time);else drawM(me,r.M,m.hit>0?.6:0);
   if(m.key==="goldslime")for(let i=0;i<3;i++)draw(orb("#fff6a0"),m.x+Math.cos(time/260+i*2)*.45,.4+Math.sin(time/200+i)*.2,m.y+Math.sin(time/260+i*2)*.45,0,.035);
   if(m.stunT>0)draw(ringMesh("#bff4ff"),m.x,.3,m.y,time/200,sc*.7);
   const top=m.boss?4.4:1.35*sc+.35,p=project(m.x,top,m.y);
@@ -1089,7 +1119,7 @@ function drawMiniBase(){
  miniBase=document.createElement("canvas");miniBase.width=map.w;miniBase.height=map.h;const g=miniBase.getContext("2d");
  for(let y=0;y<map.h;y++)for(let x=0;x<map.w;x++){g.fillStyle=MCOL[map.t[y*map.w+x]];g.fillRect(x,y,1,1)}
 }
-const SHOPMARK={inn:["宿","#e0508a"],item:["道","#e88a18"],equip:["武","#4878c0"],elder:["依","#7a50c8"]};
+const SHOPMARK={dungeon:["地","#2a78c8"],arena:["闘","#d04020"],inn:["宿","#e0508a"],item:["道","#e88a18"],equip:["武","#4878c0"],elder:["依","#7a50c8"]};
 function marks(g,s,big){
  const dot=(x,y,c,r)=>{g.fillStyle="#000";g.fillRect(x*s-r-1,y*s-r-1,r*2+2,r*2+2);g.fillStyle=c;g.fillRect(x*s-r,y*s-r,r*2,r*2)};
  const icon=(x,y,t,c,r)=>{g.fillStyle=c;g.strokeStyle="#fff";g.lineWidth=r/4;g.beginPath();g.arc(x*s,y*s,r,0,7);g.fill();g.stroke();g.fillStyle="#fff";g.font=`bold ${r*1.25}px sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(t,x*s,y*s+r*.08);g.textBaseline="alphabetic"};
@@ -1176,7 +1206,32 @@ function interact(){
  if(p.type==="item")return shopItem();
  if(p.type==="equip")return shopEquip(p.tier);
  if(p.type==="elder")return elder(p);
+ if(p.type==="dungeon")return panel("<h2>星の地下遺跡</h2><p>地下深くに続く古い遺跡の入口だ。<br>中には冒険者たちの町がある。深く潜るほど魔物は強くなる。</p>",[["中に入る",()=>{closePanel();S.ret={x:S.x,y:S.y};enterMap("deep",0,16.5,18.5);save()}],["やめておく",closePanel]]);
+ if(p.type==="arena")return arenaMenu(p);
+ if(p.type==="savept"){const st=stats();S.hp=st.hp;S.mp=st.mp;save();updateHud();return say("セーブ水晶","光に包まれて、体力が回復した。<br>（セーブしました）")}
+ if(p.type==="monument")return monumentMenu();
+ if(p.type==="gate")return gateMenu();
  say(p.name,pick(p.text));
+}
+const BOSSFLOORS=[1,25,50,75,100];
+function monumentMenu(){
+ const rows=BOSSFLOORS.map(f=>{const b=S.deepBoss[f];return`<p>第${f}階　${b?`<b>${esc(b.name)}</b>　<small>${b.title}</small>`:"<small>？？？（まだ誰も倒していない）</small>"}</p>`}).join("");
+ panel(`<h2>冒険者の碑</h2><p><small>ダンジョンのボスを倒した者の名前が刻まれる。<br>最高到達階：第${S.deepMax||0}階</small></p>${rows}<p><small>オンライン対応後は、ほかの冒険者の名前も並びます。</small></p>`,[["もどる",closePanel]]);
+}
+function gateMenu(){
+ const mx=Math.max(1,S.deepMax||1);S.pick=Math.min(Math.max(1,S.pick||1),mx);
+ const boss=isBossFloor(S.pick),bi=deepInfo(S.pick);
+ panel(`<h2>ダンジョンの入口</h2><p>パーティ：<b>${esc(S.char.name)}</b>（あなた）<br>仲間：なし<br><small>※オンライン対応後、ここで部屋コードを作って仲間を集めます。ボス階は2人以上が目安です。</small></p>
+ <p style="text-align:center;font-size:26px"><b>第 ${S.pick} 階</b></p><p style="text-align:center">${boss?`<span style="color:#ff9a8a">ボス階</span>　`:""}敵のレベル：${bi.lv[0]}〜${bi.lv[1]}${boss?`　ボス Lv${bi.blv}`:""}</p>
+ <div class="chips" style="justify-content:center">${[-10,-1,1,10].map(d=>`<button class="chip" data-d="${d}">${d>0?"＋":"−"}${Math.abs(d)}</button>`).join("")}</div><p style="text-align:center"><small>行ったことのある階（最高 ${mx} 階）まで選べます</small></p>`,
+ [["✅ 準備完了！　出発",()=>{closePanel();const u=genDungeon("deep",S.pick).up;enterMap("deep",S.pick,u.x+.5,u.y+.5);save()}],["やめる",closePanel]]);
+ for(const b of $("panel").querySelectorAll("[data-d]"))b.onclick=()=>{S.pick=Math.min(mx,Math.max(1,S.pick+ +b.dataset.d));gateMenu()};
+}
+function arenaMenu(p){
+ const eq=S.arenaEq!==false;
+ const go=lv=>{S.ret={x:S.x,y:S.y};closePanel();enterMap("arena",1,12.5,18.5);monsters.push({key:"rival",x:12.5,y:6.5,lv,zone:"arena",rival:true,aggro:true,vx:0,vy:0,t:0});grace=2.5;notify("🏟 一騎打ち開始！")};
+ const opts=eq?[[`同じレベルで戦う（Lv${S.lv}）`,()=>go(S.lv),"実力だけの勝負"]]:[[`格下の相手（Lv${Math.max(1,S.lv-10)}）`,()=>go(Math.max(1,S.lv-10)),"賞金：少"],["同格の相手（Lv"+S.lv+"）",()=>go(S.lv),"賞金：ふつう"],[`格上の相手（Lv${S.lv+15}）`,()=>go(S.lv+15),"賞金：大"]];
+ panel(`<h2>闘技場</h2><p>1対1の一騎打ち。<br>通算戦績：${S.aw||0}勝<br><small>※人との対戦はオンライン対応後に追加します。いまは練習相手と戦えます。</small></p><p>レベル統一：<b>${eq?"する":"しない"}</b></p>`,[[`レベル統一を「${eq?"しない":"する"}」にする`,()=>{S.arenaEq=!eq;arenaMenu(p)}]].concat(opts,[["やめる",closePanel]]));
 }
 function openChest(c){
  S.opened[c.id]=true;
@@ -1196,17 +1251,14 @@ function shopItem(msg){
 }
 const QUESTS=[null,["puni","bat","wolf"],["scorp","mummy","lizard"],["snowman","yeti","icebat"]];
 function elder(p){
- const main="町の外の魔物が増えておる。力を貸してくれんか。<br><small>3回達成するごとに、装備をお礼に渡そう。<br>南西の「黄金の花畑」には、きんいろのスライムが出るそうじゃ。</small>";
- const q=S.quest;
- if(q&&q.n>=q.need){
-  S.gold+=q.gold;const m=gainExp(q.exp);S.quest=null;S.qdone++;S.items.hipotion=(S.items.hipotion||0)+1;const eq=S.qdone%3===0?treasure(p.tier+1):"";save();
-  return say(p.name,`依頼達成じゃ！<br>${q.gold} G、経験値 ${q.exp}、上回復薬を受け取った。${eq?`<br><b>お礼に${eq}を手に入れた！</b>`:""}${m.length?"<br>"+m.join("<br>"):""}`);
- }
+ S.quests=S.quests||[];const tier=p.tier,act=S.quests;
+ const offers=[0,1,2].map(i=>{const key=QUESTS[tier][(S.qdone+i)%3],need=3+((S.qdone+i)%3)*2+tier;return{key,need,n:0,exp:Math.round(expOf(Math.min(S.lv+1,70))*need*.7),gold:need*(6+tier*8)+S.lv*2}}).filter(o=>!act.some(q=>q.key===o.key));
  const btns=[];
- if(!q){const key=QUESTS[p.tier][S.qdone%3],need=4,gold=[0,80,300,700][p.tier],exp=[0,60,900,3000][p.tier];
-  btns.push([`依頼を受ける：${MON[key][0]}を${need}体討伐`,()=>{S.quest={key,need,n:0,gold,exp};save();say(p.name,"頼んだぞ！達成したら報告するのじゃ。")},`報酬 ${gold} G・経験値 ${exp}`])}
+ act.forEach((q,i)=>{if(q.n>=q.need)btns.push([`✅ 報告する：${MON[q.key][0]}×${q.need}`,()=>{S.gold+=q.gold;const m=gainExp(q.exp);act.splice(i,1);S.qdone++;S.items.hipotion=(S.items.hipotion||0)+1;const eq=S.qdone%3===0?treasure(p.tier+1):"";save();updateHud();
+   say("冒険者ギルド",`依頼達成！<br>${q.gold} G、経験値 ${q.exp}、上回復薬を受け取った。${eq?`<br><b>お礼に${eq}を手に入れた！</b>`:""}${m.length?"<br>"+m.join("<br>"):""}`,()=>elder(p))},`報酬 ${q.gold} G・経験値 ${q.exp}`])});
+ if(act.length<3)for(const o of offers)btns.push([`依頼を受ける：${MON[o.key][0]}を${o.need}体討伐`,()=>{act.push(o);save();elder(p)},`報酬 ${o.gold} G・経験値 ${o.exp}`]);
  btns.push(["話を終える",closePanel]);
- panel(`<h2>${p.name}</h2><p>${main}</p>${q?`<p>依頼中：${MON[q.key][0]} ${q.n}/${q.need}</p>`:""}`,btns);
+ panel(`<h2>冒険者ギルド</h2><p>町の外の魔物が増えておる。力を貸してくれんか。<br><small>依頼は3件まで同時に受けられる。3回達成するごとに、装備をお礼に渡そう。<br>南西の「黄金の花畑」には、きんいろのスライムが出るそうじゃ。</small></p>${act.length?"<p>受注中：<br>"+act.map(q=>`・${MON[q.key][0]} ${q.n}/${q.need}`).join("<br>")+"</p>":""}`,btns);
 }
 
 /* ========== キャラ作成 ========== */
@@ -1295,6 +1347,10 @@ const TITLES=[
  {id:"lv50",s:4,n:"歴戦の猛者",d:"レベル50に到達する",ok:()=>S.lv>=50},
  {id:"castle",s:4,n:"古城を鎮めし者",d:"丘の古城の主を倒す",ok:()=>S.bosses.castle},
  {id:"lv100",s:5,n:"星に選ばれし者",d:"レベル100に到達する",ok:()=>S.lv>=100},
+ {id:"deep1",s:3,n:"地下遺跡の一番乗り",d:"星の地下遺跡 第1階のボスを倒す",ok:()=>S.deepBoss[1]},
+ {id:"deep25",s:4,n:"二十五階の覇者",d:"星の地下遺跡 第25階のボスを倒す",ok:()=>S.deepBoss[25]},
+ {id:"arena5",s:3,n:"闘技場の挑戦者",d:"闘技場で5勝する",ok:()=>(S.aw||0)>=5},
+ {id:"arena20",s:4,n:"闘技場の覇者",d:"闘技場で20勝する",ok:()=>(S.aw||0)>=20},
  {id:"all",s:5,n:"伝説の冒険者",d:"？？？？？（かくし称号）",ok:()=>TITLES.every(t=>t.id==="all"||S.titles[t.id])}
 ];
 function checkTitles(){if(!S||!S.titles)return;for(const t of TITLES)if(!S.titles[t.id]&&t.ok()){S.titles[t.id]=true;notify(`🏅 称号「${t.n}」を手に入れた！ ${"★".repeat(t.s)}`);save()}}
@@ -1324,7 +1380,7 @@ function warp(){
 }
 function goals(){
  const m=(k,t)=>`${S.bosses[k]?"✅":"⬜"} ${t}`;
- panel(`<h2>目的</h2><p>${m("cave","みどりの洞窟の主を倒す（目安Lv10）")}<br>${m("ruins","砂の遺跡の主を倒す（目安Lv25）")}<br>${m("castle","丘の古城の主を倒す（目安Lv52）")}</p><p>${S.quest?`依頼：${MON[S.quest.key][0]} ${S.quest.n}/${S.quest.need}${S.quest.n>=S.quest.need?"（町の長に報告しよう）":""}`:"受けている依頼はありません。"}</p>`,[["もどる",menu]]);
+ panel(`<h2>目的</h2><p>${m("cave","みどりの洞窟の主を倒す（目安Lv10）")}<br>${m("ruins","砂の遺跡の主を倒す（目安Lv25）")}<br>${m("castle","丘の古城の主を倒す（目安Lv52）")}</p><p>${(S.quests||[]).length?(S.quests||[]).map(q=>`依頼：${MON[q.key][0]} ${q.n}/${q.need}${q.n>=q.need?"（ギルドに報告しよう）":""}`).join("<br>"):"受けている依頼はありません。"}</p><p>${S.deepMax?`星の地下遺跡：最高 第${S.deepMax}階`:"町の「ダンジョン入口」から星の地下遺跡へ行けます。"}</p>`,[["もどる",menu]]);
 }
 
 /* ========== アクション戦闘 ========== */
@@ -1349,7 +1405,7 @@ function makeFoe(key,lv){
  return{key,lv,name:m[0],hp,max:hp,atk:Math.floor((6+2.3*lv+.018*lv*lv)*m[4]),def:Math.floor((2+1.3*lv)*m[5]),spd:Math.floor((4+lv)*m[6]),exp:expOf(lv),gold:Math.floor(4+2.4*lv),stun:0,poison:0};
 }
 function foeOf(m){
- if(!m.f){const f=makeFoe(m.key,m.lv);f.hp=f.max=m.key==="goldslime"?8:Math.floor(f.max*(m.boss?9:1.7));if(m.boss)f.atk=Math.floor(f.atk*2.3);m.f=f;m.el=null;m.elT=0;m.stunT=0;m.dotT=0;m.dot=0;m.weak=0;m.wind=0;m.cool=1;m.hit=0}
+ if(!m.f){const f=makeFoe(m.key,m.lv);f.hp=f.max=m.key==="goldslime"?8:Math.floor(f.max*(m.rival?6:m.boss?9*(m.party?1.8:1):1.7));if(m.boss)f.atk=Math.floor(f.atk*2.3*(m.party?1.3:1));if(m.rival)f.atk=Math.floor(f.atk*1.25);m.f=f;m.el=null;m.elT=0;m.stunT=0;m.dotT=0;m.dot=0;m.weak=0;m.wind=0;m.cool=1;m.hit=0}
  return m.f;
 }
 const aliveNear=(x,y,r)=>monsters.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<r+(m.boss?1:0));
@@ -1380,9 +1436,13 @@ function kill(m){
  let exp=f.exp,gold=f.gold;if(m.boss){exp*=6;gold*=8}if(S.job==="thief")gold=Math.floor(gold*1.35);
  S.gold+=gold;const msgs=gainExp(exp);notify(`${f.name}を倒した　経験値+${exp}　${gold}G`);
  if(msgs.length){msgs.forEach(notify);notify("🌳 スキルポイント獲得！メニューのスキルツリーへ");ring(S.x,S.y,2.5,"#ffe066",.8)}
- if(S.quest&&S.quest.key===f.key&&S.quest.n<S.quest.need){S.quest.n++;notify(`📜 依頼 ${S.quest.n}/${S.quest.need}${S.quest.n>=S.quest.need?"　町の長に報告しよう":""}`)}
+ for(const q of S.quests||[])if(q.key===f.key&&q.n<q.need){q.n++;notify(`📜 依頼 ${MON[q.key][0]} ${q.n}/${q.need}${q.n>=q.need?"　ギルドに報告しよう":""}`)}
  if(!m.boss&&Math.random()<.15){const k=S.lv>8?"hipotion":"potion";S.items[k]=(S.items[k]||0)+1;notify(ITEMS[k].name+"を拾った")}
- if(m.boss){const id=m.zone;S.bosses[id]=true;zonesFx=[];const eq=treasure({cave:2,ruins:3,castle:4}[id]);S.items.elixir=(S.items.elixir||0)+1;save();resetStick();
+ if(m.rival){S.aw=(S.aw||0)+1;const b=Math.round((m.lv-S.lv>5?300:m.lv<S.lv-5?60:150)*(1+S.lv/20));S.gold+=b;save();resetStick();zonesFx=[];
+  say("勝利！",`一騎打ちに勝った！<br>賞金 ${b} G　通算 ${S.aw} 勝`,()=>{closePanel();const r=S.ret||{x:67.5,y:60.5};enterMap("world",0,r.x,r.y);save()})}
+ else if(m.boss&&m.zone==="deep"){S.deepBoss[map.floor]={name:S.char.name,title:titleOf()};zonesFx=[];const eq=treasure(Math.min(4,2+Math.floor(map.floor/25)));S.items.elixir=(S.items.elixir||0)+1;save();resetStick();
+  say("ボス撃破！",`${f.name}を倒した！<br><b>宝箱から${eq}を手に入れた！</b><br>冒険者の碑に「${esc(S.char.name)}」の名前が刻まれる。`)}
+ else if(m.boss){const id=m.zone;S.bosses[id]=true;zonesFx=[];const eq=treasure({cave:2,ruins:3,castle:4}[id]);S.items.elixir=(S.items.elixir||0)+1;save();resetStick();
   say("勝利！",`${f.name}を倒した！<br><b>宝箱から${eq}を手に入れた！</b><br>星のしずくも手に入れた。`)}
  updateHud();
 }
@@ -1443,7 +1503,7 @@ function hurtHero(atk){
  if(S.hp<=0)lose();
 }
 function lose(){
- const t=TOWNS.find(a=>a.id===S.town),lost=Math.floor(S.gold/4);S.gold-=lost;const s=stats();S.hp=s.hp;S.mp=s.mp;P.energy=0;
+ const t=TOWNS.find(a=>a.id===S.town),lost=map&&map.id==="arena"?0:Math.floor(S.gold/4);S.gold-=lost;const s=stats();S.hp=s.hp;S.mp=s.mp;P.energy=0;
  enterMap("world",0,t.x+9.9,t.y+7.9);updateHud();save();resetStick();
  say("気がつくと…",`${t.name}に運ばれていた。<br>${lost} G を失った。装備やレベルはそのままです。<br><small>赤い予測範囲が出たら「回避」かジャンプで避けよう。</small>`);
 }
@@ -1549,10 +1609,12 @@ function update(dt){
   }else{
    const on=p=>p&&tx===p.x&&ty===p.y;
    if(on(map.up)){
-    if(map.floor===1){const e=ENTR.find(e=>e.id===map.id);enterMap("world",0,e.x+.5,e.y+1.5)}
+    if(map.id==="deep"&&map.floor===1)enterMap("deep",0,16.5,9.5);
+    else if(map.id==="deep"||map.id==="arena"){const r=S.ret||{x:67.5,y:60.5};enterMap("world",0,r.x,r.y)}
+    else if(map.floor===1){const e=ENTR.find(e=>e.id===map.id);enterMap("world",0,e.x+.5,e.y+1.5)}
     else{const f=map.floor-1,m=genDungeon(map.id,f);enterMap(map.id,f,m.down.x+.5,m.down.y+.5)}save();return;
    }
-   if(on(map.down)){const f=map.floor+1,u=genDungeon(map.id,f).up;enterMap(map.id,f,u.x+.5,u.y+.5);save();return}
+   if(on(map.down)&&!(map.id==="deep"&&monsters.some(m=>m.boss&&!m.dead))){const f=map.floor+1,u=genDungeon(map.id,f).up;enterMap(map.id,f,u.x+.5,u.y+.5);save();return}
   }
  }
  if(map.type==="world"){
